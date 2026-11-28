@@ -5,10 +5,11 @@
 {% block content %}
 <style>
     .lmt-expense-form-card {
-        background: #ffffff;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        background: #FFFFFF;
+        border-radius: 18px;
+        border: 1px solid var(--border-light);
+        border-top: 4px solid var(--peach);
+        box-shadow: var(--shadow-md);
         padding: 2.25rem 2.5rem;
     }
 
@@ -21,7 +22,7 @@
         font-weight: 700;
         font-size: 0.9rem;
         margin-bottom: 0.45rem;
-        color: #0f172a;
+        color: var(--text-primary);
     }
 
     .lmt-form-field-group input[type="text"],
@@ -34,15 +35,15 @@
         max-width: 100% !important;
         display: block !important;
         box-sizing: border-box !important;
-        background-color: #ffffff !important;
-        border: 1.5px solid #cbd5e1 !important;
+        background-color: #FFFFFF !important;
+        border: 1.5px solid var(--border-subtle) !important;
         border-radius: 10px !important;
         padding: 0.75rem 1rem !important;
         font-size: 0.95rem !important;
         font-family: inherit !important;
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
         outline: none !important;
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+        box-shadow: var(--shadow-xs) !important;
         transition: all 0.2s ease !important;
     }
 
@@ -55,26 +56,26 @@
     .lmt-form-field-group input:focus,
     .lmt-form-field-group select:focus,
     .lmt-form-field-group textarea:focus {
-        border-color: #4f46e5 !important;
-        box-shadow: 0 0 0 3.5px rgba(79, 70, 229, 0.18) !important;
-        background-color: #ffffff !important;
+        border-color: var(--primary-wine) !important;
+        box-shadow: 0 0 0 3.5px rgba(121, 13, 53, 0.14) !important;
+        background-color: #FFFFFF !important;
     }
 </style>
 
 <div style="max-width: 620px; margin: 0 auto;">
     <div style="margin-bottom: 1.5rem;">
         <a href="{% url 'expense_registered' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.45rem 1rem;">
-            <i class="fa-solid fa-arrow-left me-1"></i> View Expense History
+            <i class="fa-solid fa-arrow-left"></i> View Expense History
         </a>
     </div>
 
     <div class="lmt-expense-form-card">
         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-light);">
-            <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--blue-600); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: var(--shadow-sm);">
+            <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--peach); color: var(--primary-wine); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
                 <i class="fa-solid fa-file-invoice-dollar"></i>
             </div>
             <div>
-                <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--navy-900); margin-bottom: 0.25rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.2rem;">
                     Log Operational Expense
                 </h2>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">
@@ -96,19 +97,19 @@
                 <div class="lmt-form-field-group">
                     <label>
                         {% if field.name == 'name' %}
-                            <i class="fa-solid fa-user-check me-1" style="color: var(--indigo-600);"></i> Select Employee / Account <span style="color: var(--rose-600);">*</span>
+                            <i class="fa-solid fa-user-check me-1" style="color: var(--primary-wine);"></i> Select Employee / Account <span style="color: var(--primary-wine);">*</span>
                         {% elif field.name == 'item' %}
-                            <i class="fa-solid fa-receipt me-1" style="color: var(--indigo-600);"></i> Item Purchased / Description
+                            <i class="fa-solid fa-receipt me-1" style="color: var(--secondary-plum);"></i> Item Purchased / Description
                         {% elif field.name == 'date' %}
-                            <i class="fa-solid fa-calendar-day me-1" style="color: var(--indigo-600);"></i> Expense Date
+                            <i class="fa-solid fa-calendar-day me-1" style="color: var(--primary-wine);"></i> Expense Date
                         {% elif field.name == 'time' %}
-                            <i class="fa-solid fa-clock me-1" style="color: var(--indigo-600);"></i> Expense Time
+                            <i class="fa-solid fa-clock me-1" style="color: var(--secondary-plum);"></i> Expense Time
                         {% elif field.name == 'amount' %}
-                            <i class="fa-solid fa-indian-rupee-sign me-1" style="color: var(--emerald-600);"></i> Amount (₹)
+                            <i class="fa-solid fa-indian-rupee-sign me-1" style="color: var(--emerald-green);"></i> Amount (₹)
                         {% elif field.name == 'payment_mode' %}
-                            <i class="fa-solid fa-credit-card me-1" style="color: var(--indigo-600);"></i> Payment Method
+                            <i class="fa-solid fa-credit-card me-1" style="color: var(--secondary-plum);"></i> Payment Method
                         {% elif field.name == 'reimbursed' %}
-                            <i class="fa-solid fa-hand-holding-dollar me-1" style="color: var(--indigo-600);"></i> Reimbursed (Paid back)
+                            <i class="fa-solid fa-hand-holding-dollar me-1" style="color: var(--emerald-green);"></i> Reimbursed (Paid back)
                         {% else %}
                             {{ field.label }}
                         {% endif %}
@@ -117,7 +118,7 @@
                     {{ field }}
 
                     {% if field.errors %}
-                        <div style="color: var(--rose-600); font-size: 0.8rem; margin-top: 4px; font-weight: 600;">
+                        <div style="color: var(--primary-wine); font-size: 0.8rem; margin-top: 4px; font-weight: 600;">
                             <i class="fa-solid fa-circle-exclamation me-1"></i> {{ field.errors.0 }}
                         </div>
                     {% endif %}
@@ -126,8 +127,8 @@
 
             <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-top: 1.25rem; border-top: 1px solid var(--border-light); margin-top: 1.5rem;">
                 <a href="{% url 'expense_registered' %}" class="btn-lmt btn-secondary-glass">Cancel</a>
-                <button type="submit" class="btn-lmt btn-primary-gradient" style="padding: 0.7rem 1.75rem;">
-                    <i class="fa-solid fa-check me-1"></i> Save Expense Entry
+                <button type="submit" class="btn-lmt btn-wine" style="padding: 0.7rem 1.75rem;">
+                    <i class="fa-solid fa-check"></i> Save Expense Entry
                 </button>
             </div>
         </form>

@@ -165,8 +165,8 @@ table {
 }
 
 thead th {
-  background: #07a3e0;
-  color: white;
+  background: #790D35;
+  color: #FFFFFF;
   font-size: 16px;
   padding: 11px 12px;
   font-weight: 600;
@@ -234,5 +234,5 @@ button.student-id:hover, button.student-name:hover {
 
 .normal-link-color.expanded {
   font-weight: bold;
-  color: #1a3871;
+  color: #790D35;
 }

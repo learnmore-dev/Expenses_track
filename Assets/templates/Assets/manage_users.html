@@ -1,38 +1,123 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Manage Employee Accounts & Roles | Admin Panel{% endblock %}
+{% block title %}Manage Employee Accounts &amp; Roles | Admin Panel{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-    <div>
-        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--navy-900); margin-bottom: 0.25rem;">
-            <i class="fa-solid fa-users-gear" style="color: var(--indigo-600);"></i> Employee Accounts & Role Access
-        </h1>
-        <p style="color: var(--text-secondary); font-size: 0.95rem; margin: 0;">
-            Create employee accounts, assign dynamic roles (HR, Trainer, Developer, Intern, Accountant), and manage permissions.
-        </p>
+<div class="glass-panel" style="padding: 1.5rem 2rem; margin-bottom: 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid var(--lavender-pink);">
+    <div style="display: flex; align-items: center; gap: 14px;">
+        <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--lavender-pink); color: var(--secondary-plum); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+            <i class="fa-solid fa-users-gear"></i>
+        </div>
+        <div>
+            <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.2rem;">
+                Employee Accounts &amp; Credentials
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0;">
+                Create employees, edit usernames/roles/departments, activate or lock accounts, and reset passwords.
+            </p>
+        </div>
     </div>
 
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{% url 'admin_dashboard' %}" class="btn-lmt btn-secondary-glass">
             ← Dashboard
         </a>
-        <a href="{% url 'manage_roles' %}" class="btn-lmt" style="background: #8b5cf6; color: white;">
-            <i class="fa-solid fa-user-tag me-1"></i> + Create Custom Roles
+        <a href="{% url 'manage_roles' %}" class="btn-lmt btn-plum btn-magnetic">
+            <i class="fa-solid fa-user-tag"></i> Roles
         </a>
-        <a href="{% url 'create_user_account' %}" class="btn-lmt btn-primary-gradient">
+        <a href="{% url 'change_own_password' %}" class="btn-lmt btn-secondary-glass btn-magnetic">
+            <i class="fa-solid fa-shield-halved" style="color: var(--secondary-plum);"></i> My Password
+        </a>
+        <a href="{% url 'create_user_account' %}" class="btn-lmt btn-wine btn-magnetic">
             + Create Employee Account
         </a>
     </div>
 </div>
 
-{% if messages %}
-    {% for message in messages %}
-        <div class="alert-custom alert-{{ message.tags }}" style="margin-bottom: 1.5rem;">
-            <i class="fa-solid fa-circle-info me-2"></i> {{ message }}
-        </div>
-    {% endfor %}
+<!-- SUMMARY METRICS & SEARCH BAR -->
+<div class="glass-panel" style="padding: 1rem 1.4rem; margin-bottom: 1.35rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <span class="badge-status badge-info" style="padding: 6px 12px; font-size: 0.82rem;">
+            <i class="fa-solid fa-users"></i> Total: {{ total_users }}
+        </span>
+        <span class="badge-status badge-success" style="padding: 6px 12px; font-size: 0.82rem;">
+            <i class="fa-solid fa-circle-check"></i> Active: {{ active_users }}
+        </span>
+        {% if inactive_users > 0 %}
+            <span class="badge-status badge-warning" style="padding: 6px 12px; font-size: 0.82rem;">
+                <i class="fa-solid fa-ban"></i> Disabled: {{ inactive_users }}
+            </span>
+        {% endif %}
+        {% if pending_reset_count > 0 %}
+            <span class="badge-status badge-rose" style="padding: 6px 12px; font-size: 0.82rem;">
+                <i class="fa-solid fa-key"></i> Pending Resets: {{ pending_reset_count }}
+            </span>
+        {% endif %}
+    </div>
+
+    <form method="GET" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search username, email, ID, dept..." class="form-control-lmt" style="width: 240px; padding: 0.45rem 0.85rem; font-size: 0.86rem;">
+        <select name="status" class="form-control-lmt" style="width: 130px; padding: 0.45rem 0.7rem; font-size: 0.86rem;">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+            <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Disabled Only</option>
+        </select>
+        <button type="submit" class="btn-lmt btn-secondary-glass" style="padding: 0.45rem 0.9rem; font-size: 0.84rem;">
+            <i class="fa-solid fa-magnifying-glass"></i> Filter
+        </button>
+        {% if search_q or status_filter != 'all' %}
+            <a href="{% url 'manage_users' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.45rem 0.8rem; font-size: 0.84rem;">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- PENDING PASSWORD RESET REQUESTS -->
+{% if pending_resets %}
+<div class="glass-panel" style="padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid #E11D48; background: linear-gradient(135deg, #FFF1F2 0%, #FFFFFF 100%);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 8px;">
+        <h2 style="font-size: 1.05rem; font-weight: 800; color: #9F1239; margin: 0; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-unlock-keyhole"></i> Pending Employee Password Reset Requests ({{ pending_reset_count }})
+        </h2>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Click <strong>Set New Password</strong> to reset credentials and resolve the request.</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+        {% for req_item in pending_resets %}
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #FFFFFF; border: 1px solid #FECDD3; border-radius: 12px; padding: 0.75rem 1rem;">
+                <div>
+                    <span style="font-weight: 800; color: var(--text-primary);">{{ req_item.user.username }}</span>
+                    <span class="badge-status badge-info" style="font-size: 0.74rem; margin-left: 6px;">{{ req_item.user.profile.role|default:"Employee" }}</span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 8px;">
+                        Requested {{ req_item.requested_at|date:"M d, Y H:i" }}
+                    </span>
+                    {% if req_item.note %}
+                        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px;">
+                            <i class="fa-regular fa-comment-dots me-1"></i> "{{ req_item.note }}"
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button"
+                        class="btn-lmt btn-wine btn-magnetic"
+                        style="padding: 0.42rem 0.9rem; font-size: 0.8rem;"
+                        data-username="{{ req_item.user.username }}"
+                        data-reset-url="{% url 'admin_reset_user_password' pk=req_item.user.id %}"
+                        onclick="openResetPwdModal(this)">
+                        <i class="fa-solid fa-key"></i> Set New Password
+                    </button>
+                    <form method="POST" action="{% url 'dismiss_password_reset' pk=req_item.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-lmt btn-secondary-glass" style="padding: 0.42rem 0.8rem; font-size: 0.8rem;">
+                            Dismiss
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
 {% endif %}
 
 <!-- ACCOUNTS TABLE -->
@@ -41,12 +126,13 @@
         <table class="lmt-table">
             <thead>
                 <tr>
-                    <th style="width: 50px;">#</th>
-                    <th>Employee / Username</th>
-                    <th>Employee ID</th>
-                    <th>Department</th>
-                    <th>Assigned Role</th>
-                    <th style="text-align: right;">Actions</th>
+                    <th style="width: 50px; background: #FAFAFA;">#</th>
+                    <th style="background: #FAFAFA;">Employee / Username</th>
+                    <th style="background: #FAFAFA;">Employee ID</th>
+                    <th style="background: #FAFAFA;">Department</th>
+                    <th style="background: #FAFAFA;">Status</th>
+                    <th style="background: #FAFAFA;">Assigned Role</th>
+                    <th style="text-align: right; background: #FAFAFA;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,11 +140,14 @@
                     <tr>
                         <td style="color: var(--text-muted); font-weight: 600;">{{ forloop.counter }}</td>
                         <td>
-                            <div style="font-weight: 700; color: var(--navy-900); font-size: 1rem;">
-                                <i class="fa-solid fa-user-circle me-1" style="color: var(--indigo-600);"></i> {{ u.username }}
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 0.96rem;">
+                                <i class="fa-solid fa-user-circle me-1" style="color: var(--secondary-plum);"></i> {{ u.username }}
+                                {% if u.is_superuser or u.username == 'admin' %}
+                                    <span class="badge-status badge-rose" style="font-size: 0.68rem; margin-left: 4px;">Primary</span>
+                                {% endif %}
                             </div>
                             {% if u.email %}
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ u.email }}</div>
+                                <div style="font-size: 0.78rem; color: var(--text-muted);">{{ u.email }}</div>
                             {% endif %}
                         </td>
                         <td style="font-weight: 600; color: var(--text-secondary);">
@@ -68,27 +157,65 @@
                             {{ u.profile.department|default:"General" }}
                         </td>
                         <td>
-                            <span class="badge-status badge-info" style="padding: 6px 12px; font-size: 0.825rem; font-weight: 700;">
-                                <i class="fa-solid fa-user-tag me-1"></i> {{ u.profile.role }}
-                            </span>
+                            {% if u.is_active %}
+                                <span class="badge-status badge-success" style="font-size: 0.76rem;">Active</span>
+                            {% else %}
+                                <span class="badge-status badge-error" style="font-size: 0.76rem;">Disabled</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" style="display: inline-flex; gap: 4px; align-items: center;">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ u.id }}">
+                                <select name="role" class="form-control-lmt" style="padding: 0.25rem 1.8rem 0.25rem 0.6rem; font-size: 0.8rem; width: 138px;" onchange="this.form.submit()">
+                                    {% for r in roles %}
+                                        <option value="{{ r.name }}" {% if u.profile.role == r.name %}selected{% endif %}>{{ r.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
                         </td>
                         <td style="text-align: right;">
-                            <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
-                                <!-- Role Change Form -->
-                                <form method="POST" style="display: inline-flex; gap: 4px; align-items: center;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="user_id" value="{{ u.id }}">
-                                    <select name="role" class="form-control-lmt" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: 135px;" onchange="this.form.submit()">
-                                        {% for r in roles %}
-                                            <option value="{{ r.name }}" {% if u.profile.role == r.name %}selected{% endif %}>{{ r.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </form>
+                            <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                                <button type="button"
+                                    class="btn-lmt btn-secondary-glass"
+                                    style="padding: 0.32rem 0.65rem; font-size: 0.78rem;"
+                                    data-tooltip="Edit Profile &amp; Username"
+                                    data-username="{{ u.username }}"
+                                    data-email="{{ u.email|default:'' }}"
+                                    data-emp-id="{{ u.profile.employee_id|default:'' }}"
+                                    data-dept="{{ u.profile.department|default:'' }}"
+                                    data-role="{{ u.profile.role|default:'Intern' }}"
+                                    data-active="{% if u.is_active %}1{% else %}0{% endif %}"
+                                    data-primary="{% if u.is_superuser or u.username == 'admin' or u.id == request.user.id %}1{% else %}0{% endif %}"
+                                    data-edit-url="{% url 'edit_user_account' pk=u.id %}"
+                                    onclick="openEditUserModal(this)">
+                                    <i class="fa-solid fa-pen-to-square" style="color: var(--secondary-plum);"></i>
+                                </button>
 
-                                {% if not u.is_superuser and u.username != 'admin' %}
-                                    <form method="POST" action="{% url 'delete_user_account' pk=u.id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete account {{ u.username }}?');">
+                                <button type="button"
+                                    class="btn-lmt btn-secondary-glass"
+                                    style="padding: 0.32rem 0.65rem; font-size: 0.78rem;"
+                                    data-tooltip="Reset Password"
+                                    data-username="{{ u.username }}"
+                                    data-reset-url="{% url 'admin_reset_user_password' pk=u.id %}"
+                                    onclick="openResetPwdModal(this)">
+                                    <i class="fa-solid fa-key" style="color: #B45309;"></i>
+                                </button>
+
+                                {% if not u.is_superuser and u.username != 'admin' and u.id != request.user.id %}
+                                    <form method="POST" action="{% url 'toggle_user_status' pk=u.id %}" style="display: inline;">
                                         {% csrf_token %}
-                                        <button type="submit" class="btn-lmt btn-danger-soft" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" title="Delete User Account">
+                                        <button type="submit"
+                                            class="btn-lmt btn-secondary-glass"
+                                            style="padding: 0.32rem 0.65rem; font-size: 0.78rem;"
+                                            data-tooltip="{% if u.is_active %}Deactivate Account{% else %}Activate Account{% endif %}">
+                                            <i class="fa-solid {% if u.is_active %}fa-user-lock{% else %}fa-user-check{% endif %}" style="color: {% if u.is_active %}#D97706{% else %}var(--emerald-green){% endif %};"></i>
+                                        </button>
+                                    </form>
+
+                                    <form method="POST" action="{% url 'delete_user_account' pk=u.id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete account {{ u.username }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-lmt btn-danger-soft" style="padding: 0.32rem 0.65rem; font-size: 0.78rem;" data-tooltip="Delete User Account">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
                                     </form>
@@ -98,8 +225,8 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
-                            No user accounts found.
+                        <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No matching employee accounts found.
                         </td>
                     </tr>
                 {% endfor %}
@@ -107,4 +234,191 @@
         </table>
     </div>
 </div>
+
+<!-- EDIT EMPLOYEE PROFILE & CREDENTIALS MODAL -->
+<div id="editUserModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 520px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--lavender-pink); color: var(--secondary-plum); display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-user-pen"></i>
+                </div>
+                <h3 style="font-size: 1.15rem; color: var(--text-primary); margin: 0;">Edit Employee Account</h3>
+            </div>
+            <button type="button" onclick="closeModal('editUserModal')" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="editUserForm" method="POST">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+                <div class="form-group">
+                    <label class="form-label" for="edit_username">Username <span style="color: var(--primary-wine);">*</span></label>
+                    <input type="text" id="edit_username" name="username" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit_email">Work Email</label>
+                    <input type="email" id="edit_email" name="email" class="form-input" placeholder="optional@learnmoretech.in">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+                <div class="form-group">
+                    <label class="form-label" for="edit_role">Role</label>
+                    <select id="edit_role" name="role" class="form-input">
+                        {% for r in roles %}
+                            <option value="{{ r.name }}">{{ r.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit_emp_id">Employee ID</label>
+                    <input type="text" id="edit_emp_id" name="employee_id" class="form-input" placeholder="e.g. LMT-HR-01">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="edit_dept">Department</label>
+                <input type="text" id="edit_dept" name="department" class="form-input" placeholder="e.g. Recruitment">
+            </div>
+
+            <label id="editActiveWrap" style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.88rem; color: var(--text-primary); cursor: pointer; margin-top: 0.5rem;">
+                <input type="checkbox" id="edit_is_active" name="is_active" checked>
+                Account Active (Employee can sign in)
+            </label>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+                <button type="button" class="btn-lmt btn-secondary-glass" onclick="closeModal('editUserModal')">Cancel</button>
+                <button type="submit" class="btn-lmt btn-plum">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ADMIN RESET EMPLOYEE PASSWORD MODAL -->
+<div id="resetPwdModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 460px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--accent-gold-soft); color: #92400E; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.12rem; color: var(--text-primary); margin: 0;">Reset Employee Password</h3>
+                    <div id="resetTargetUserLabel" style="font-size: 0.82rem; font-weight: 700; color: var(--secondary-plum);"></div>
+                </div>
+            </div>
+            <button type="button" onclick="closeModal('resetPwdModal')" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="resetPwdForm" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                    <label class="form-label" for="reset_new_password" style="margin-bottom: 0;">New Password <span style="color: var(--primary-wine);">*</span></label>
+                    <button type="button" onclick="generateResetPwd()" style="background: none; border: none; color: var(--secondary-plum); font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Strong
+                    </button>
+                </div>
+                <div style="position: relative;">
+                    <input type="password" id="reset_new_password" name="new_password" class="form-input" minlength="6" placeholder="Min 6 characters" required style="padding-right: 2.75rem;">
+                    <button type="button" onclick="toggleModalPwd('reset_new_password', this)" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="reset_confirm_password">Confirm New Password <span style="color: var(--primary-wine);">*</span></label>
+                <div style="position: relative;">
+                    <input type="password" id="reset_confirm_password" name="confirm_password" class="form-input" minlength="6" placeholder="Re-enter new password" required style="padding-right: 2.75rem;">
+                    <button type="button" onclick="toggleModalPwd('reset_confirm_password', this)" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+                <button type="button" class="btn-lmt btn-secondary-glass" onclick="closeModal('resetPwdModal')">Cancel</button>
+                <button type="submit" class="btn-lmt btn-wine">Reset Password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+}
+
+function openEditUserModal(btn) {
+    const form = document.getElementById('editUserForm');
+    const modal = document.getElementById('editUserModal');
+    if (!form || !modal) return;
+
+    form.action = btn.dataset.editUrl;
+    const uname = document.getElementById('edit_username');
+    const isPrimary = btn.dataset.primary === '1';
+    uname.value = btn.dataset.username || '';
+    uname.readOnly = isPrimary && btn.dataset.username === 'admin';
+
+    document.getElementById('edit_email').value = btn.dataset.email || '';
+    document.getElementById('edit_emp_id').value = btn.dataset.empId || '';
+    document.getElementById('edit_dept').value = btn.dataset.dept || '';
+    document.getElementById('edit_role').value = btn.dataset.role || 'Intern';
+
+    const activeCb = document.getElementById('edit_is_active');
+    activeCb.checked = btn.dataset.active === '1';
+    activeCb.disabled = isPrimary;
+    if (isPrimary) {
+        // Ensure disabled checkbox still sends checked state on primary/self edit
+        activeCb.checked = true;
+    }
+
+    modal.classList.add('active');
+}
+
+function openResetPwdModal(btn) {
+    const form = document.getElementById('resetPwdForm');
+    const modal = document.getElementById('resetPwdModal');
+    if (!form || !modal) return;
+
+    form.action = btn.dataset.resetUrl;
+    document.getElementById('resetTargetUserLabel').textContent = 'Account: ' + (btn.dataset.username || '');
+    const p1 = document.getElementById('reset_new_password');
+    const p2 = document.getElementById('reset_confirm_password');
+    p1.value = '';
+    p2.value = '';
+    p1.type = 'password';
+    p2.type = 'password';
+    modal.classList.add('active');
+}
+
+function toggleModalPwd(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    const icon = btn.querySelector('i');
+    if (icon) icon.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+}
+
+function generateResetPwd() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
+    let pwd = 'Lmt@';
+    for (let i = 0; i < 6; i++) {
+        pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const p1 = document.getElementById('reset_new_password');
+    const p2 = document.getElementById('reset_confirm_password');
+    p1.value = pwd;
+    p2.value = pwd;
+    p1.type = 'text';
+    p2.type = 'text';
+}
+</script>
 {% endblock %}

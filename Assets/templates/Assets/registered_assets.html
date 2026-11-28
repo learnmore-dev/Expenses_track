@@ -3,21 +3,27 @@
 {% block title %}Registered Assets Inventory | LMT Portal{% endblock %}
 
 {% block content %}
-<div class="glass-panel" style="padding: 1.5rem 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-        <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem; color: var(--navy-900);">
-            Hardware & Asset Inventory
-        </h2>
-        <p style="color: var(--text-secondary); font-size: 0.9rem;">
-            Manage laptops, desktops, mobiles, and office equipment
-        </p>
+<!-- Header Panel: Emerald Accents -->
+<div class="glass-panel" style="padding: 1.5rem 2rem; margin-bottom: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid var(--emerald-green);">
+    <div style="display: flex; align-items: center; gap: 14px;">
+        <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--soft-sage); color: var(--emerald-green); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+            <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
+        <div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.2rem; color: var(--text-primary);">
+                Hardware & Asset Inventory
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">
+                Manage laptops, desktops, mobiles, and office equipment
+            </p>
+        </div>
     </div>
 
     {% if request.session.is_faculty %}
         <div style="display: flex; gap: 10px;">
             <div class="nav-dropdown">
-                <button class="btn-lmt btn-primary-gradient">
-                    <i class="fa-solid fa-plus-circle me-1"></i> Register New Asset <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 4px;"></i>
+                <button class="btn-lmt btn-emerald">
+                    <i class="fa-solid fa-plus-circle"></i> Register New Asset <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 4px;"></i>
                 </button>
                 <div class="dropdown-menu-custom">
                     <a href="{% url 'add_asset' 'Laptop' %}" class="dropdown-item-custom"><i class="fa-solid fa-laptop"></i> Laptop</a>
@@ -33,34 +39,34 @@
     {% endif %}
 </div>
 
-<div class="glass-panel" style="padding: 0; overflow: hidden;">
+<div class="glass-panel" style="padding: 0; overflow: hidden; border: 1px solid var(--border-light);">
     <div class="table-container" style="border: none;">
         <table class="lmt-table">
             <thead>
                 <tr>
-                    <th>Serial Number</th>
-                    <th>Asset Name</th>
-                    <th>Assigned Employee</th>
-                    <th>Branch</th>
-                    <th>Purchase Date</th>
-                    <th>Asset Type</th>
-                    <th>Preview Image</th>
-                    <th>Comments</th>
-                    <th>Status</th>
+                    <th style="background: #FAFAFA;">Serial Number</th>
+                    <th style="background: #FAFAFA;">Asset Name</th>
+                    <th style="background: #FAFAFA;">Assigned Employee</th>
+                    <th style="background: #FAFAFA;">Branch</th>
+                    <th style="background: #FAFAFA;">Purchase Date</th>
+                    <th style="background: #FAFAFA;">Asset Type</th>
+                    <th style="background: #FAFAFA;">Preview Image</th>
+                    <th style="background: #FAFAFA;">Comments</th>
+                    <th style="background: #FAFAFA;">Status</th>
                     {% if request.session.is_faculty %}
-                        <th style="text-align: right;">Actions</th>
+                        <th style="text-align: right; background: #FAFAFA;">Actions</th>
                     {% endif %}
                 </tr>
             </thead>
             <tbody>
                 {% for asset in assets %}
                     <tr>
-                        <td style="font-weight: 700; color: var(--indigo-600);">{{ asset.serial_no }}</td>
-                        <td style="font-weight: 600; color: var(--navy-900);">{{ asset.name }}</td>
+                        <td style="font-weight: 700; color: var(--emerald-green);">{{ asset.serial_no }}</td>
+                        <td style="font-weight: 600; color: var(--text-primary);">{{ asset.name }}</td>
                         <td>
                             {% if asset.assigned_to %}
                                 <span class="badge-status badge-purple" style="font-weight: 700;">
-                                    <i class="fa-solid fa-user me-1"></i> {{ asset.assigned_to.username }}
+                                    <i class="fa-solid fa-user"></i> {{ asset.assigned_to.username }}
                                 </span>
                             {% else %}
                                 <span style="color: var(--text-muted); font-size: 0.85rem;">Unassigned</span>
@@ -91,7 +97,7 @@
                             {% endif %}
                         </td>
                         {% if request.session.is_faculty %}
-                            <td style="text-align: right;">
+                            <td style="text-align: right; white-space: nowrap;">
                                 <a href="{% url 'edit_asset' asset.pk %}" class="btn-lmt btn-secondary-glass" style="padding: 0.35rem 0.7rem; font-size: 0.8rem; margin-right: 4px;">
                                     <i class="fa-solid fa-pen"></i> Edit
                                 </a>
@@ -103,8 +109,8 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="9" style="text-align: center; padding: 3.5rem; color: var(--text-muted);">
-                            <i class="fa-solid fa-box-open" style="font-size: 2.5rem; margin-bottom: 1rem; display: block; color: var(--text-light);"></i>
+                        <td colspan="{% if request.session.is_faculty %}10{% else %}9{% endif %}" style="text-align: center; padding: 3.5rem; color: var(--text-muted);">
+                            <i class="fa-solid fa-box-open" style="font-size: 2.5rem; margin-bottom: 1rem; display: block; color: var(--emerald-green); opacity: 0.55;"></i>
                             No assets registered in system.
                         </td>
                     </tr>
@@ -118,7 +124,7 @@
 <div id="imgModal" class="modal-overlay">
     <div class="modal-box" style="max-width: 600px; text-align: center;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h3 style="font-size: 1.1rem; color: var(--navy-900);">Asset Image Preview</h3>
+            <h3 style="font-size: 1.1rem; color: var(--text-primary);">Asset Image Preview</h3>
             <button onclick="closeImageModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>

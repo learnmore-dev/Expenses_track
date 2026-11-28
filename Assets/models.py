@@ -213,3 +213,21 @@ class CallRecording(models.Model):
     def __str__(self):
         return f"{self.telecaller_name} -> {self.phone_number} ({self.duration_seconds}s)"
 
+
+class PasswordResetRequest(models.Model):
+    STATUS_CHOICES = [
+        ('PENDING', 'Pending'),
+        ('RESOLVED', 'Resolved'),
+        ('DISMISSED', 'Dismissed'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='password_reset_requests')
+    note = models.CharField(max_length=255, blank=True, null=True)
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default='PENDING')
+    requested_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(blank=True, null=True)
+    resolved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='resolved_password_resets')
+
+    def __str__(self):
+        return f"Reset request for {self.user.username} ({self.status})"
+

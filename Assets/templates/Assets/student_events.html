@@ -6,24 +6,29 @@
 {% block content %}
 <div style="margin-bottom: 1.5rem;">
     <a href="{% url 'home' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.45rem 1rem;">
-        <i class="fa-solid fa-arrow-left me-1"></i> Back to Home
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
     </a>
 </div>
 
 <!-- Header -->
-<div class="glass-panel" style="padding: 1.75rem 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-        <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem; color: var(--navy-900);">
-            <i class="fa-solid fa-bullhorn me-1" style="color: var(--indigo-600);"></i> Company Events & Highlights Gallery
-        </h2>
-        <p style="color: var(--text-secondary); font-size: 0.9rem;">
-            Explore placement drives, tech hackathons, graduation ceremonies, and company achievements
-        </p>
+<div class="glass-panel" style="padding: 1.75rem 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid var(--accent-gold);">
+    <div style="display: flex; align-items: center; gap: 14px;">
+        <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--peach); color: var(--primary-wine); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+            <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.2rem; color: var(--text-primary);">
+                Company Events & Highlights Gallery
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">
+                Explore placement drives, tech hackathons, graduation ceremonies, and company achievements
+            </p>
+        </div>
     </div>
 
     {% if request.session.is_faculty %}
-        <a href="{% url 'manage_events' %}" class="btn-lmt btn-primary-gradient">
-            <i class="fa-solid fa-plus-circle me-1"></i> Post New Event
+        <a href="{% url 'manage_events' %}" class="btn-lmt btn-wine">
+            <i class="fa-solid fa-plus-circle"></i> Post New Event
         </a>
     {% endif %}
 </div>
@@ -31,18 +36,18 @@
 <!-- Event Cards Grid -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.75rem; margin-bottom: 2.5rem;">
     {% for event in events %}
-        <div class="glass-panel" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25 ease, box-shadow 0.25s ease;">
+        <div class="glass-panel" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s ease, box-shadow 0.25s ease;">
             {% if event.image %}
                 <div style="height: 200px; overflow: hidden; position: relative;">
                     <img src="{{ event.image.url }}" alt="{{ event.title }}" onclick="openImgPreview('{{ event.image.url }}')" style="width: 100%; height: 100%; object-fit: cover; cursor: pointer; transition: transform 0.3s ease;">
-                    <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">
+                    <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(36, 29, 32, 0.78); backdrop-filter: blur(8px); color: #FFFFFF; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">
                         <i class="fa-solid fa-calendar-days me-1"></i> {{ event.created_at|date:"M d, Y" }}
                     </div>
                 </div>
             {% else %}
-                <div style="height: 140px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); color: var(--indigo-600); display: flex; align-items: center; justify-content: center; position: relative;">
-                    <i class="fa-solid fa-bullhorn" style="font-size: 3rem; opacity: 0.4;"></i>
-                    <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(255, 255, 255, 0.8); color: var(--navy-900); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;">
+                <div style="height: 140px; background: linear-gradient(125deg, var(--primary-wine) 0%, var(--accent-gold) 70%, var(--peach) 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative;">
+                    <i class="fa-solid fa-bullhorn" style="font-size: 3rem; opacity: 0.45;"></i>
+                    <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(255, 255, 255, 0.92); color: var(--text-primary); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">
                         <i class="fa-solid fa-calendar-days me-1"></i> {{ event.created_at|date:"M d, Y" }}
                     </div>
                 </div>
@@ -50,10 +55,10 @@
 
             <div style="padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                    <span class="badge-status badge-info" style="font-size: 0.75rem; margin-bottom: 0.75rem; display: inline-block;">
+                    <span class="badge-status badge-info" style="font-size: 0.75rem; margin-bottom: 0.75rem; display: inline-flex;">
                         Company Highlight #{{ forloop.counter }}
                     </span>
-                    <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--navy-900); margin-bottom: 0.5rem; line-height: 1.35;">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; line-height: 1.35;">
                         {{ event.title }}
                     </h3>
                     <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
@@ -62,15 +67,15 @@
                 </div>
 
                 {% if event.image %}
-                    <button onclick="openImgPreview('{{ event.image.url }}')" class="btn-lmt btn-secondary-glass" style="width: 100%; text-align: center; justify-content: center; font-size: 0.85rem; padding: 0.45rem;">
-                        <i class="fa-solid fa-expand me-1"></i> View Full Photo
+                    <button onclick="openImgPreview('{{ event.image.url }}')" class="btn-lmt btn-secondary-glass" style="width: 100%; justify-content: center; font-size: 0.85rem; padding: 0.48rem;">
+                        <i class="fa-solid fa-expand"></i> View Full Photo
                     </button>
                 {% endif %}
             </div>
         </div>
     {% empty %}
         <div class="glass-panel" style="grid-column: 1 / -1; padding: 4rem; text-align: center; color: var(--text-muted);">
-            <i class="fa-solid fa-bullhorn" style="font-size: 3rem; margin-bottom: 1rem; color: var(--text-light); display: block;"></i>
+            <i class="fa-solid fa-bullhorn" style="font-size: 3rem; margin-bottom: 1rem; color: var(--peach); display: block;"></i>
             No company events published yet. Check back soon for exciting announcements!
         </div>
     {% endfor %}
@@ -80,7 +85,7 @@
 <div id="imgPreviewModal" class="modal-overlay">
     <div class="modal-box" style="max-width: 700px; text-align: center;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h3 style="font-size: 1.1rem; color: var(--navy-900);">Event Photo Preview</h3>
+            <h3 style="font-size: 1.1rem; color: var(--text-primary);">Event Photo Preview</h3>
             <button onclick="closeImgPreview()" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">
                 <i class="fa-solid fa-xmark"></i>
             </button>

@@ -108,6 +108,10 @@ LOGOUT_REDIRECT_URL = 'login'
 LOGIN_URL = 'login'
 FACULTY_PIN = "1234"
 
+# Email backend (console fallback for offline/local password reset alerts)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'LMT Portal <noreply@learnmoretechnologies.local>'
+
 # Logging configuration to capture logger output to console
 LOGGING = {
     'version': 1,

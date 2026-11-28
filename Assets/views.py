@@ -1,13 +1,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import PasswordChangeForm
 from django.http import HttpResponse
 from django.conf import settings
 from django.contrib import messages
+from django.utils import timezone
 from functools import wraps
 from django.contrib.auth.models import User
 from .forms import AssetForm, ExcelUploadForm, ExpenseForm, FacultyLoginForm, StudentForm
-from .models import Asset, Company, Student, Expense, PortalLink, CompanyEvent, UserProfile, CustomRole, CallRecording
+from .models import Asset, Company, Student, Expense, PortalLink, CompanyEvent, UserProfile, CustomRole, CallRecording, PasswordResetRequest
 import pandas as pd
 import os
 from django.http import JsonResponse
@@ -864,80 +866,306 @@ def admin_dashboard(request):
     })
 
 
+DEFAULT_SYSTEM_ROLES = [
+    ('Admin', 'Full system administrator'),
+    ('HR', 'Human resources and placement coordination'),
+    ('Trainer', 'Technical or career training faculty'),
+    ('Developer', 'Software and portal development staff'),
+    ('Accountant', 'Expense tracking and approvals'),
+    ('Telecaller', 'Candidate outreach and call logs'),
+    ('Intern', 'Standard employee / intern workspace access'),
+]
+
+
+def _ensure_default_roles():
+    if not CustomRole.objects.exists():
+        for name, desc in DEFAULT_SYSTEM_ROLES:
+            CustomRole.objects.get_or_create(name=name, defaults={'description': desc})
+    return CustomRole.objects.all().order_by('name')
+
+
+def _sync_user_profile(user, role_name=None, department=None, employee_id=None):
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    if role_name is not None:
+        cleaned_role = role_name.strip() or 'Intern'
+        profile.role = cleaned_role
+        profile.custom_role = CustomRole.objects.filter(name=cleaned_role).first()
+    if department is not None:
+        profile.department = department.strip()
+    if employee_id is not None:
+        profile.employee_id = employee_id.strip()
+    profile.save()
+    return profile
+
+
+def _validate_password_pair(password, confirm_password=None, min_len=6):
+    if not password:
+        return "Password is required."
+    if len(password) < min_len:
+        return f"Password must be at least {min_len} characters long."
+    if confirm_password is not None and password != confirm_password:
+        return "Password and confirmation password do not match."
+    return None
+
+
 @login_required
 @faculty_required
 def manage_users(request):
+    roles = _ensure_default_roles()
+
     if request.method == 'POST':
         user_id = request.POST.get('user_id')
         new_role = request.POST.get('role', '').strip()
-        new_dept = request.POST.get('department', '').strip()
-        new_emp_id = request.POST.get('employee_id', '').strip()
+        new_dept = request.POST.get('department')
+        new_emp_id = request.POST.get('employee_id')
 
         if user_id and new_role:
             u = get_object_or_404(User, id=user_id)
-            profile, _ = UserProfile.objects.get_or_create(user=u)
-            profile.role = new_role
-            if new_dept:
-                profile.department = new_dept
-            if new_emp_id:
-                profile.employee_id = new_emp_id
-            profile.save()
-            messages.success(request, f"User '{u.username}' role updated to {profile.role}")
+            _sync_user_profile(
+                u,
+                role_name=new_role,
+                department=new_dept if new_dept is not None else None,
+                employee_id=new_emp_id if new_emp_id is not None else None,
+            )
+            messages.success(request, f"User '{u.username}' role updated to {new_role}.")
             return redirect('manage_users')
 
-    users = User.objects.all().order_by('-id')
-    roles = CustomRole.objects.all().order_by('name')
-    for u in users:
+    all_users_qs = User.objects.select_related('profile').order_by('-id')
+    for u in all_users_qs:
         if not hasattr(u, 'profile'):
-            role = 'Admin' if (u.is_superuser or u.username == 'admin') else 'Intern'
-            UserProfile.objects.create(user=u, role=role)
+            default_role = 'Admin' if (u.is_superuser or u.username == 'admin') else 'Intern'
+            _sync_user_profile(u, role_name=default_role)
 
-    return render(request, 'Assets/manage_users.html', {'users': users, 'roles': roles})
+    search_q = request.GET.get('q', '').strip()
+    status_filter = request.GET.get('status', 'all').strip().lower()
+
+    users = User.objects.select_related('profile').order_by('-id')
+    if search_q:
+        users = users.filter(
+            Q(username__icontains=search_q) |
+            Q(email__icontains=search_q) |
+            Q(first_name__icontains=search_q) |
+            Q(last_name__icontains=search_q) |
+            Q(profile__employee_id__icontains=search_q) |
+            Q(profile__department__icontains=search_q) |
+            Q(profile__role__icontains=search_q)
+        )
+    if status_filter == 'active':
+        users = users.filter(is_active=True)
+    elif status_filter == 'inactive':
+        users = users.filter(is_active=False)
+
+    pending_resets = (
+        PasswordResetRequest.objects
+        .filter(status='PENDING')
+        .select_related('user', 'user__profile')
+        .order_by('-requested_at')
+    )
+
+    total_users = User.objects.count()
+    active_users = User.objects.filter(is_active=True).count()
+    inactive_users = total_users - active_users
+
+    return render(request, 'Assets/manage_users.html', {
+        'users': users,
+        'roles': roles,
+        'pending_resets': pending_resets,
+        'pending_reset_count': pending_resets.count(),
+        'total_users': total_users,
+        'active_users': active_users,
+        'inactive_users': inactive_users,
+        'search_q': search_q,
+        'status_filter': status_filter,
+    })
 
 
 @login_required
 @faculty_required
 def create_user_account(request):
+    roles = _ensure_default_roles()
+
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
         password = request.POST.get('password', '').strip()
-        role = request.POST.get('role', 'Intern').strip()
+        confirm_password = request.POST.get('confirm_password')
+        if confirm_password is not None:
+            confirm_password = confirm_password.strip()
+        role = request.POST.get('role', 'Intern').strip() or 'Intern'
         department = request.POST.get('department', '').strip()
         employee_id = request.POST.get('employee_id', '').strip()
 
-        if username and password:
-            if User.objects.filter(username=username).exists():
-                messages.error(request, f"Username '{username}' is already taken.")
-            else:
-                user = User.objects.create_user(username=username, password=password)
-                UserProfile.objects.create(
-                    user=user,
-                    role=role,
-                    department=department,
-                    employee_id=employee_id
-                )
-                messages.success(request, f"Employee Account '{username}' ({role}) created successfully!")
-                return redirect('manage_users')
+        pwd_err = _validate_password_pair(password, confirm_password)
+        if not username:
+            messages.error(request, "Username is required.")
+        elif pwd_err:
+            messages.error(request, pwd_err)
+        elif User.objects.filter(username__iexact=username).exists():
+            messages.error(request, f"Username '{username}' is already taken.")
         else:
-            messages.error(request, "Username and Password are required.")
+            user = User.objects.create_user(username=username, email=email, password=password)
+            _sync_user_profile(user, role_name=role, department=department, employee_id=employee_id)
+            messages.success(request, f"Employee account '{username}' ({role}) created successfully!")
+            return redirect('manage_users')
 
-    roles = CustomRole.objects.all().order_by('name')
     return render(request, 'Assets/create_user.html', {'roles': roles})
 
 
 @login_required
 @faculty_required
+def edit_user_account(request, pk):
+    u = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        new_username = request.POST.get('username', '').strip()
+        new_email = request.POST.get('email', '').strip()
+        new_role = request.POST.get('role', '').strip() or 'Intern'
+        new_department = request.POST.get('department', '').strip()
+        new_employee_id = request.POST.get('employee_id', '').strip()
+        make_active = request.POST.get('is_active') == 'on'
+
+        is_primary_admin = u.is_superuser or u.username == 'admin'
+        if not new_username:
+            messages.error(request, "Username cannot be empty.")
+            return redirect('manage_users')
+
+        if is_primary_admin and new_username != u.username:
+            messages.error(request, "Primary Admin username cannot be renamed.")
+            return redirect('manage_users')
+
+        if User.objects.filter(username__iexact=new_username).exclude(pk=u.pk).exists():
+            messages.error(request, f"Username '{new_username}' is already in use by another employee.")
+            return redirect('manage_users')
+
+        if not is_primary_admin and u.pk != request.user.pk:
+            u.is_active = make_active
+        else:
+            u.is_active = True
+
+        u.username = new_username
+        u.email = new_email
+        u.save()
+        _sync_user_profile(u, role_name=new_role, department=new_department, employee_id=new_employee_id)
+        messages.success(request, f"Employee '{u.username}' profile and credentials updated.")
+    return redirect('manage_users')
+
+
+@login_required
+@faculty_required
+def admin_reset_user_password(request, pk):
+    u = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        new_password = request.POST.get('new_password', '').strip()
+        confirm_password = request.POST.get('confirm_password', '').strip()
+        pwd_err = _validate_password_pair(new_password, confirm_password)
+        if pwd_err:
+            messages.error(request, f"Password reset failed for '{u.username}': {pwd_err}")
+            return redirect('manage_users')
+
+        u.set_password(new_password)
+        u.save()
+        if u.pk == request.user.pk:
+            update_session_auth_hash(request, u)
+
+        PasswordResetRequest.objects.filter(user=u, status='PENDING').update(
+            status='RESOLVED',
+            resolved_at=timezone.now(),
+            resolved_by=request.user,
+        )
+        messages.success(request, f"Password for '{u.username}' has been reset successfully.")
+    return redirect('manage_users')
+
+
+@login_required
+@faculty_required
+def toggle_user_status(request, pk):
+    u = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        if u.is_superuser or u.username == 'admin' or u.pk == request.user.pk:
+            messages.error(request, "Primary Admin and your own active account cannot be deactivated.")
+        else:
+            u.is_active = not u.is_active
+            u.save()
+            state_label = "activated" if u.is_active else "deactivated"
+            messages.success(request, f"Account '{u.username}' has been {state_label}.")
+    return redirect('manage_users')
+
+
+@login_required
+@faculty_required
+def dismiss_password_reset(request, pk):
+    req_obj = get_object_or_404(PasswordResetRequest, pk=pk)
+    if request.method == 'POST':
+        req_obj.status = 'DISMISSED'
+        req_obj.resolved_at = timezone.now()
+        req_obj.resolved_by = request.user
+        req_obj.save()
+        messages.info(request, f"Dismissed password reset request for '{req_obj.user.username}'.")
+    return redirect('manage_users')
+
+
+@login_required
 def delete_user_account(request, pk):
+    if not request.session.get('is_faculty'):
+        messages.error(request, "You need faculty access to view this page.")
+        return redirect('home')
     u = get_object_or_404(User, pk=pk)
     if request.method == 'POST':
         u_name = u.username
-        if u.is_superuser or u.username == 'admin':
-            messages.error(request, "Primary Admin account cannot be deleted.")
+        if u.is_superuser or u.username == 'admin' or u.pk == request.user.pk:
+            messages.error(request, "Primary Admin or currently signed-in account cannot be deleted.")
         else:
             u.delete()
             messages.success(request, f"User account '{u_name}' deleted.")
         return redirect('manage_users')
     return redirect('manage_users')
+
+
+@login_required
+def change_own_password(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, "Your password has been updated successfully.")
+            return redirect('home')
+    else:
+        form = PasswordChangeForm(request.user)
+    return render(request, 'Assets/change_password.html', {'form': form})
+
+
+def forgot_password(request):
+    if request.user.is_authenticated:
+        return redirect('change_own_password')
+
+    submitted = False
+    if request.method == 'POST':
+        identifier = request.POST.get('identifier', '').strip()
+        note = request.POST.get('note', '').strip()
+
+        if not identifier:
+            messages.error(request, "Please enter your Username, Email, or Employee ID.")
+        else:
+            user = (
+                User.objects.filter(
+                    Q(username__iexact=identifier) |
+                    Q(email__iexact=identifier) |
+                    Q(profile__employee_id__iexact=identifier)
+                )
+                .distinct()
+                .first()
+            )
+            if user:
+                existing_req = PasswordResetRequest.objects.filter(user=user, status='PENDING').first()
+                if existing_req:
+                    if note:
+                        existing_req.note = note
+                        existing_req.save()
+                else:
+                    PasswordResetRequest.objects.create(user=user, note=note)
+            submitted = True
+
+    return render(request, 'Assets/forgot_password.html', {'submitted': submitted})
 
 
 @login_required

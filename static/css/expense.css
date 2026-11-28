@@ -2,23 +2,26 @@
 /* expance forn diegine css */
 
 body {
-    background: #faf7f4;
+    background: #FFF9F2;
+    color: #29212B;
+    accent-color: #790D35;
 }
 
 .expense-form-container {
     max-width: 500px;
     margin: 40px auto;
-    background: #fff;
+    background: #FFFFFF;
     padding: 32px 36px;
-    border-radius: 14px;
-    box-shadow: 0 0 8px 2px rgba(0,0,0,0.09);
+    border-radius: 16px;
+    border: 1px solid #EFE2D6;
+    box-shadow: 0 8px 24px rgba(41, 33, 43, 0.08);
 }
 
 .expense-title {
     font-size: 2rem;
     font-weight: bold;
     margin-bottom: 22px;
-    color: #232323;
+    color: #29212B;
 }
 
 .expense-field {
@@ -30,17 +33,22 @@ body {
 .expense-label {
     font-weight: 600;
     margin-bottom: 6px;
-    color: #222;
+    color: #29212B;
 }
 
 input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
     padding: 8px 12px;
-    border-radius: 6px;
-    border: 1.2px solid #dadada;
+    border-radius: 8px;
+    border: 1.5px solid #E2CFC0;
     font-size: 1rem;
-    background: #fafafa;
+    background: #FFFFFF;
+    color: #29212B;
     outline: none;
     transition: border-color 0.2s;
+}
+
+input[type="text"]:focus, input[type="date"]:focus, input[type="time"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    border-color: #790D35;
 }
 
 input[type="file"] {
@@ -50,6 +58,7 @@ input[type="file"] {
 input[type="checkbox"] {
     width: 18px;
     height: 18px;
+    accent-color: #790D35;
 }
 
 textarea {
@@ -62,24 +71,24 @@ textarea {
     width: 100%;
     padding: 10px;
     font-size: 1.1rem;
-    background: #22a8f9;
-    color: #fff;
+    background: #790D35;
+    color: #FFFFFF;
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;
     cursor: pointer;
     font-weight: 600;
     margin-top: 18px;
     transition: background 0.2s;
 }
 .expense-submit:hover {
-    background: #1c86c7;
+    background: #5E0828;
 }
 
 .expense-success {
     margin-bottom: 14px;
 }
 .expense-error {
-    color: #d91313;
+    color: #790D35;
     font-size: 0.95rem;
     margin-top: 3px;
 }

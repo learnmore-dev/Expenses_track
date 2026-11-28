@@ -5,8 +5,10 @@ from . import views
 urlpatterns = [
     path('', views.index, name='index'),   # empty path redirects to login
     path('register/', views.register, name='register'),
-    path('login/', auth_views.LoginView.as_view(template_name='Assets/login.html'), name='login'),
+    path('login/', auth_views.LoginView.as_view(template_name='Assets/login.html', redirect_authenticated_user=True), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('forgot-password/', views.forgot_password, name='forgot_password'),
+    path('change-password/', views.change_own_password, name='change_own_password'),
     path('home/', views.home, name='home'),
     path('registered-assets/', views.registered_assets, name='registered_assets'),  # Registered Assets list
     path('assets/<str:asset_type>/', views.add_asset, name='add_asset'),  # Add asset form for each type
@@ -40,6 +42,10 @@ urlpatterns = [
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('manage-users/', views.manage_users, name='manage_users'),
     path('create-user/', views.create_user_account, name='create_user_account'),
+    path('edit-user/<int:pk>/', views.edit_user_account, name='edit_user_account'),
+    path('reset-user-password/<int:pk>/', views.admin_reset_user_password, name='admin_reset_user_password'),
+    path('toggle-user-status/<int:pk>/', views.toggle_user_status, name='toggle_user_status'),
+    path('password-reset-requests/dismiss/<int:pk>/', views.dismiss_password_reset, name='dismiss_password_reset'),
     path('delete-user/<int:pk>/', views.delete_user_account, name='delete_user_account'),
     path('roles/', views.manage_roles, name='manage_roles'),
     path('roles/delete/<int:pk>/', views.delete_role, name='delete_role'),
