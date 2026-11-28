@@ -185,10 +185,16 @@
                                     <span style="font-family: var(--font-heading); font-weight: 800; font-size: 0.9rem; color: var(--text-primary);">Notifications</span>
                                     <span class="badge-status badge-gold" style="font-size: 0.68rem;">Live</span>
                                 </div>
-                                {% if request.session.is_faculty and pending_reset_count > 0 %}
-                                    <a href="{% url 'manage_users' %}" style="display: block; padding: 0.55rem 0.65rem; border-radius: 10px; background: #FFF1F2; border: 1px solid #FECDD3; font-size: 0.8rem; color: #9F1239; font-weight: 700; margin-bottom: 0.45rem;">
-                                        <i class="fa-solid fa-key" style="margin-right: 5px;"></i> {{ pending_reset_count }} pending password reset request{{ pending_reset_count|pluralize }}. Review →
-                                    </a>
+                                {% if pending_reset_count > 0 %}
+                                    {% if request.session.is_faculty %}
+                                        <a href="{% url 'manage_users' %}" style="display: block; padding: 0.55rem 0.65rem; border-radius: 10px; background: #FFF1F2; border: 1px solid #FECDD3; font-size: 0.8rem; color: #9F1239; font-weight: 700; margin-bottom: 0.45rem;">
+                                            <i class="fa-solid fa-key" style="margin-right: 5px;"></i> {{ pending_reset_count }} pending password reset request{{ pending_reset_count|pluralize }}. Review →
+                                        </a>
+                                    {% else %}
+                                        <button type="button" onclick="toggleNotifPopover(); toggleFacultyModal(true);" style="width: 100%; text-align: left; display: block; padding: 0.55rem 0.65rem; border-radius: 10px; background: #FFF1F2; border: 1px solid #FECDD3; font-size: 0.8rem; color: #9F1239; font-weight: 700; margin-bottom: 0.45rem; cursor: pointer;">
+                                            <i class="fa-solid fa-key" style="margin-right: 5px;"></i> {{ pending_reset_count }} pending password reset request{{ pending_reset_count|pluralize }}. Unlock Admin →
+                                        </button>
+                                    {% endif %}
                                 {% endif %}
                                 {% if messages %}
                                     {% for message in messages %}

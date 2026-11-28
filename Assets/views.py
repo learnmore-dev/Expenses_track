@@ -1139,6 +1139,7 @@ def forgot_password(request):
         return redirect('change_own_password')
 
     submitted = False
+    matched_username = ''
     if request.method == 'POST':
         identifier = request.POST.get('identifier', '').strip()
         note = request.POST.get('note', '').strip()
@@ -1150,12 +1151,18 @@ def forgot_password(request):
                 User.objects.filter(
                     Q(username__iexact=identifier) |
                     Q(email__iexact=identifier) |
-                    Q(profile__employee_id__iexact=identifier)
+                    Q(profile__employee_id__iexact=identifier) |
+                    Q(first_name__iexact=identifier)
                 )
                 .distinct()
                 .first()
             )
-            if user:
+            if not user:
+                messages.error(
+                    request,
+                    f"No employee account found matching '{identifier}'. Please check your exact Username or Employee ID and try again.",
+                )
+            else:
                 existing_req = PasswordResetRequest.objects.filter(user=user, status='PENDING').first()
                 if existing_req:
                     if note:
@@ -1163,9 +1170,13 @@ def forgot_password(request):
                         existing_req.save()
                 else:
                     PasswordResetRequest.objects.create(user=user, note=note)
-            submitted = True
+                matched_username = user.username
+                submitted = True
 
-    return render(request, 'Assets/forgot_password.html', {'submitted': submitted})
+    return render(request, 'Assets/forgot_password.html', {
+        'submitted': submitted,
+        'matched_username': matched_username,
+    })
 
 
 @login_required
