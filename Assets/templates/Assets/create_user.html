@@ -6,15 +6,16 @@
 {% block content %}
 <style>
     .lmt-user-form-card {
-        background: #ffffff;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        background: #FFFFFF;
+        border-radius: 18px;
+        border: 1px solid var(--border-light);
+        border-top: 4px solid var(--lavender-pink);
+        box-shadow: var(--shadow-md);
         padding: 2.25rem 2.5rem;
     }
 
     .lmt-user-form-group {
-        margin-bottom: 1.35rem;
+        margin-bottom: 1.25rem;
     }
 
     .lmt-user-form-group label {
@@ -22,25 +23,26 @@
         font-weight: 700 !important;
         font-size: 0.9rem !important;
         margin-bottom: 0.45rem !important;
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
     }
 
     .lmt-user-form-group input[type="text"],
+    .lmt-user-form-group input[type="email"],
     .lmt-user-form-group input[type="password"],
     .lmt-user-form-group select {
         width: 100% !important;
         max-width: 100% !important;
         display: block !important;
         box-sizing: border-box !important;
-        background-color: #ffffff !important;
-        border: 1.5px solid #cbd5e1 !important;
+        background-color: #FFFFFF !important;
+        border: 1.5px solid var(--border-subtle) !important;
         border-radius: 10px !important;
-        padding: 0.75rem 1rem !important;
+        padding: 0.72rem 1rem !important;
         font-size: 0.95rem !important;
         font-family: inherit !important;
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
         outline: none !important;
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+        box-shadow: var(--shadow-xs) !important;
         transition: all 0.2s ease !important;
     }
 
@@ -52,20 +54,20 @@
 
     .lmt-user-form-group input:focus,
     .lmt-user-form-group select:focus {
-        border-color: #4f46e5 !important;
-        box-shadow: 0 0 0 3.5px rgba(79, 70, 229, 0.18) !important;
-        background-color: #ffffff !important;
+        border-color: var(--primary-wine) !important;
+        box-shadow: 0 0 0 3.5px rgba(121, 13, 53, 0.14) !important;
+        background-color: #FFFFFF !important;
     }
 </style>
 
-<div style="max-width: 680px; margin: 0 auto;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+<div style="max-width: 720px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--navy-900); margin-bottom: 0.25rem;">
-                <i class="fa-solid fa-user-plus" style="color: var(--indigo-600);"></i> Create Employee Account
+            <h1 style="font-size: 1.7rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+                <i class="fa-solid fa-user-plus" style="color: var(--primary-wine);"></i> Create Employee Account
             </h1>
             <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">
-                Assign login credentials, employee ID, department, and dynamic role access permissions.
+                Configure login username, password, employee ID, department, and role permissions.
             </p>
         </div>
         <a href="{% url 'manage_users' %}" class="btn-lmt btn-secondary-glass">
@@ -73,34 +75,53 @@
         </a>
     </div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert-custom alert-{{ message.tags }}" style="margin-bottom: 1.5rem;">
-                <i class="fa-solid fa-circle-info me-2"></i> {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
     <div class="lmt-user-form-card">
         <form method="POST">
             {% csrf_token %}
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 0.25rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.15rem;">
                 <div class="lmt-user-form-group">
-                    <label><i class="fa-solid fa-user me-1" style="color: var(--indigo-600);"></i> Username <span style="color: var(--rose-600);">*</span></label>
-                    <input type="text" name="username" placeholder="e.g. rahul_hr or dev_priya" required>
+                    <label for="create_username"><i class="fa-solid fa-user me-1" style="color: var(--primary-wine);"></i> Username <span style="color: var(--primary-wine);">*</span></label>
+                    <input type="text" id="create_username" name="username" value="{{ request.POST.username|default:'' }}" placeholder="e.g. rahul_hr or dev_priya" autocomplete="off" required>
                 </div>
 
                 <div class="lmt-user-form-group">
-                    <label><i class="fa-solid fa-key me-1" style="color: var(--indigo-600);"></i> Login Password <span style="color: var(--rose-600);">*</span></label>
-                    <input type="password" name="password" placeholder="Enter secure password" required>
+                    <label for="create_email"><i class="fa-solid fa-envelope me-1" style="color: var(--secondary-plum);"></i> Work Email (Optional)</label>
+                    <input type="email" id="create_email" name="email" value="{{ request.POST.email|default:'' }}" placeholder="e.g. rahul@learnmoretech.in" autocomplete="off">
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 0.25rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.15rem;">
                 <div class="lmt-user-form-group">
-                    <label><i class="fa-solid fa-user-shield me-1" style="color: var(--indigo-600);"></i> Employee Role Access <span style="color: var(--rose-600);">*</span></label>
-                    <select name="role" required>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                        <label for="create_password" style="margin-bottom: 0 !important;"><i class="fa-solid fa-key me-1" style="color: var(--secondary-plum);"></i> Login Password <span style="color: var(--primary-wine);">*</span></label>
+                        <button type="button" onclick="generateTempPassword()" style="background: none; border: none; color: var(--secondary-plum); font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate
+                        </button>
+                    </div>
+                    <div style="position: relative;">
+                        <input type="password" id="create_password" name="password" minlength="6" placeholder="Min 6 characters" autocomplete="new-password" required style="padding-right: 2.75rem !important;">
+                        <button type="button" onclick="toggleCreatePwd('create_password', this)" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lmt-user-form-group">
+                    <label for="create_confirm_password"><i class="fa-solid fa-check-double me-1" style="color: var(--emerald-green);"></i> Confirm Password <span style="color: var(--primary-wine);">*</span></label>
+                    <div style="position: relative;">
+                        <input type="password" id="create_confirm_password" name="confirm_password" minlength="6" placeholder="Re-enter password" autocomplete="new-password" required style="padding-right: 2.75rem !important;">
+                        <button type="button" onclick="toggleCreatePwd('create_confirm_password', this)" aria-label="Show confirm password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.15rem;">
+                <div class="lmt-user-form-group">
+                    <label for="create_role"><i class="fa-solid fa-user-shield me-1" style="color: var(--secondary-plum);"></i> Employee Role Access <span style="color: var(--primary-wine);">*</span></label>
+                    <select id="create_role" name="role" required>
                         {% for r in roles %}
                             <option value="{{ r.name }}" {% if r.name == 'Intern' %}selected{% endif %}>{{ r.name }}</option>
                         {% endfor %}
@@ -108,23 +129,50 @@
                 </div>
 
                 <div class="lmt-user-form-group">
-                    <label><i class="fa-solid fa-id-card me-1" style="color: var(--indigo-600);"></i> Employee ID (Optional)</label>
-                    <input type="text" name="employee_id" placeholder="e.g. LMT-HR-01 or LMT-DEV-04">
+                    <label for="create_emp_id"><i class="fa-solid fa-id-card me-1" style="color: var(--emerald-green);"></i> Employee ID (Optional)</label>
+                    <input type="text" id="create_emp_id" name="employee_id" value="{{ request.POST.employee_id|default:'' }}" placeholder="e.g. LMT-HR-01 or LMT-DEV-04">
                 </div>
             </div>
 
             <div class="lmt-user-form-group" style="margin-bottom: 1.75rem;">
-                <label><i class="fa-solid fa-building-user me-1" style="color: var(--indigo-600);"></i> Department (Optional)</label>
-                <input type="text" name="department" placeholder="e.g. Recruitment, Full-Stack Training, Software Dev">
+                <label for="create_department"><i class="fa-solid fa-building-user me-1" style="color: var(--primary-wine);"></i> Department (Optional)</label>
+                <input type="text" id="create_department" name="department" value="{{ request.POST.department|default:'' }}" placeholder="e.g. Recruitment, Full-Stack Training, Software Dev">
             </div>
 
             <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-top: 1.25rem; border-top: 1px solid var(--border-light);">
                 <a href="{% url 'manage_users' %}" class="btn-lmt btn-secondary-glass">Cancel</a>
-                <button type="submit" class="btn-lmt btn-primary-gradient" style="padding: 0.7rem 1.75rem;">
-                    <i class="fa-solid fa-check me-1"></i> Create Employee Account
+                <button type="submit" class="btn-lmt btn-wine btn-magnetic" style="padding: 0.7rem 1.75rem;">
+                    <i class="fa-solid fa-check"></i> Create Employee Account
                 </button>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+function toggleCreatePwd(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    const icon = btn.querySelector('i');
+    if (icon) icon.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+}
+
+function generateTempPassword() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
+    let pwd = 'Lmt@';
+    for (let i = 0; i < 6; i++) {
+        pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const p1 = document.getElementById('create_password');
+    const p2 = document.getElementById('create_confirm_password');
+    if (p1 && p2) {
+        p1.value = pwd;
+        p2.value = pwd;
+        p1.type = 'text';
+        p2.type = 'text';
+    }
+}
+</script>
 {% endblock %}

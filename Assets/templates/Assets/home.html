@@ -5,216 +5,410 @@
 
 {% block content %}
 
-<!-- 2-SECOND AUTOMATIC COMPANY EVENTS SLIDESHOW / CAROUSEL -->
-<div style="margin-bottom: 2.5rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
-        <h2 style="font-size: 1.35rem; margin-bottom: 0; display: flex; align-items: center; gap: 10px; color: var(--navy-900);">
-            <i class="fa-solid fa-bullhorn" style="color: var(--indigo-600); font-size: 1.4rem;"></i> Company Events & Highlights (2s Slideshow)
-        </h2>
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 0.8rem; background: #eef2ff; color: var(--indigo-600); font-weight: 700; padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid rgba(79, 70, 229, 0.2);">
-                <i class="fa-solid fa-rotate me-1"></i> Auto-Switching 2s
+<div class="stagger-sections">
+<!-- WELCOME HERO BANNER -->
+<div class="hero-premium" style="margin-bottom: 1.85rem;">
+    <div class="hero-float-orb hero-float-orb-1" aria-hidden="true"></div>
+    <div class="hero-float-orb hero-float-orb-2" aria-hidden="true"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.75rem;">
+        <div style="flex: 1; min-width: 280px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                <span style="font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-sparkles"></i> LearnMore Technologies Portal
+                </span>
+                {% if request.session.is_faculty %}
+                    <span style="font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: #F4F4F5; color: var(--text-secondary); border: 1px solid var(--border-light);">
+                        Admin Workspace
+                    </span>
+                {% else %}
+                    <span style="font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: #F4F4F5; color: var(--text-secondary); border: 1px solid var(--border-light);">
+                        {{ request.user.profile.role|default:"Employee" }} Workspace
+                    </span>
+                {% endif %}
+            </div>
+
+            <h1 class="hero-gradient-title hero-word-reveal" style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.45rem; line-height: 1.18;">
+                Welcome back, {{ request.user.username|title }}
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1.35rem; max-width: 590px;">
+                Access candidate placement records, office asset inventory, expense approvals, call recordings, and partner portals from your unified command hub.
+            </p>
+
+            <div class="hero-cta-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{% url 'placements' %}" class="btn-lmt btn-magnetic" style="background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF; border-radius: 9999px; padding: 0.62rem 1.35rem; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);">
+                    <i class="fa-solid fa-briefcase"></i> Explore Placements
+                </a>
+                <a href="{% url 'registered_assets' %}" class="btn-lmt btn-magnetic" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; border-radius: 9999px; padding: 0.62rem 1.35rem; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);">
+                    <i class="fa-solid fa-boxes-stacked"></i> Asset Inventory
+                </a>
+                {% if request.session.is_faculty %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
+                        <i class="fa-solid fa-gauge-high" style="color: #7C3AED;"></i> Admin Dashboard
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- WORKSPACE QUICK SNAPSHOT (2x2 Glowing Tiles) -->
+        <div class="hero-glass-summary" style="background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.95); min-width: 295px;">
+            <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary); margin-bottom: 0.75rem;">
+                WORKSPACE QUICK SNAPSHOT
+            </div>
+            <div class="hero-kpi-grid stagger-grid">
+                <div class="snapshot-tile snapshot-tile-lavender">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Portals Linked</div>
+                    <div style="font-size: 1.35rem; font-weight: 800; color: #312E81; margin-top: 2px;">{{ nav_portal_links|length }}</div>
+                </div>
+                <div class="snapshot-tile snapshot-tile-rose">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Event Slides</div>
+                    <div style="font-size: 1.35rem; font-weight: 800; color: #E11D48; margin-top: 2px;">3 Live</div>
+                </div>
+                <div class="snapshot-tile snapshot-tile-emerald">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Core Modules</div>
+                    <div style="font-size: 1.35rem; font-weight: 800; color: #059669; margin-top: 2px;">4 Hubs</div>
+                </div>
+                <div class="snapshot-tile snapshot-tile-orchid">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Course Tracks</div>
+                    <div style="font-size: 1.35rem; font-weight: 800; color: #7C3AED; margin-top: 2px;">4 Tracks</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- COMPANY EVENTS & HIGHLIGHTS (2s SLIDESHOW) -->
+<div style="margin-bottom: 2.1rem;" class="animate-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 10px;">
+        <h2 style="font-size: 1.22rem; margin-bottom: 0; display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
+            <span style="width: 32px; height: 32px; border-radius: 10px; background: #FFE4E6; color: #E11D48; display: inline-flex; align-items: center; justify-content: center; font-size: 0.92rem;">
+                <i class="fa-solid fa-bullhorn"></i>
             </span>
+            Company Events &amp; Highlights
+        </h2>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 9999px; background: rgba(255,255,255,0.85); color: var(--text-secondary); border: 1px solid var(--border-light); display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-rotate"></i> Auto-Switching 2s
+            </span>
+            <a href="{% url 'student_events' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.36rem 0.85rem; font-size: 0.78rem; border-radius: 9999px;">
+                <i class="fa-solid fa-images"></i> Events Gallery
+            </a>
             {% if request.session.is_faculty %}
-                <a href="{% url 'manage_events' %}" class="btn-lmt btn-primary-gradient" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+                <a href="{% url 'manage_events' %}" class="btn-lmt" style="background: #E11D48; color: #FFFFFF; padding: 0.36rem 0.85rem; font-size: 0.78rem; border-radius: 9999px;">
                     + Post Event
                 </a>
             {% endif %}
         </div>
     </div>
 
-    <div class="glass-panel" style="padding: 0; overflow: hidden; position: relative; border: 2px solid rgba(79, 70, 229, 0.15); box-shadow: var(--shadow-md);" id="eventCarouselContainer">
-        <!-- Event Slide 1 -->
-        <div class="event-slide active" data-index="0" style="display: block; opacity: 1; transition: opacity 0.4s ease-in-out;">
-            <div style="display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 2rem; align-items: center; padding: 2.25rem 2.75rem; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); min-height: 220px;">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.85rem;">
-                        <span class="badge-status badge-info" style="font-size: 0.8rem; padding: 4px 10px;">
-                            <i class="fa-solid fa-star me-1"></i> Event Highlight 1 of 3
+    <div class="glass-panel" style="padding: 0.75rem; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.84); backdrop-filter: blur(14px); border-radius: 22px; box-shadow: 0 12px 30px rgba(99, 102, 241, 0.08);" id="eventCarouselContainer">
+        <!-- Event Slide 1 (Graduation & Placement Drive - Indigo/Purple Gradient) -->
+        <div class="event-slide active" data-index="0" style="display: block; opacity: 1;">
+            <div style="display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.75rem; align-items: center; padding: 2rem 2.25rem; border-radius: 16px; color: #FFFFFF; min-height: 195px; position: relative; overflow: hidden;">
+                <div class="event-slide-bg" style="position: absolute; inset: 0; background: linear-gradient(125deg, #3730A3 0%, #6D28D9 52%, #A78BFA 100%); z-index: 0;"></div>
+                <div style="position: relative; z-index: 2;">
+                    <div class="slide-stagger-1" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.25);">
+                            <i class="fa-solid fa-star me-1" style="color: #FDE68A;"></i> Event Highlight 1 of 3
                         </span>
-                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">
+                        <span style="font-size: 0.78rem; color: rgba(255, 255, 255, 0.88); font-weight: 600;">
+                            <i class="fa-solid fa-award me-1"></i> Award Ceremony
+                        </span>
+                    </div>
+
+                    <h3 class="slide-stagger-2" style="font-size: 1.68rem; color: #FFFFFF; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.22;">
+                        Excellence &amp; Graduation Award Ceremony
+                    </h3>
+
+                    <p class="slide-stagger-3" style="color: rgba(255, 255, 255, 0.9); font-size: 0.92rem; line-height: 1.55; margin-bottom: 0; max-width: 620px;">
+                        Celebrating 80%+ graduation rate and honoring top performers with placement certificates &amp; salary hike badges.
+                    </p>
+                </div>
+
+                <!-- Decorative Cap + Showcase Glass Card -->
+                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 1rem; position: relative; z-index: 2;">
+                    <div class="slide-showcase-zoom" style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(12px); color: var(--text-primary); border-radius: 16px; padding: 1.45rem 1.75rem; text-align: center; box-shadow: 0 10px 26px rgba(30, 27, 75, 0.2); width: 100%; max-width: 245px;">
+                        <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 0.6rem; box-shadow: 0 6px 14px rgba(99, 102, 241, 0.28);">
+                            <i class="fa-solid fa-medal"></i>
+                        </div>
+                        <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-primary);">Graduation Honor</div>
+                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">Learnmore Technologies</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Slide 2 (Annual Mega Placement Drive - Rose Coral Gradient) -->
+        <div class="event-slide" data-index="1" style="display: none; opacity: 0;">
+            <div style="display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.75rem; align-items: center; padding: 2rem 2.25rem; border-radius: 16px; color: #FFFFFF; min-height: 195px; position: relative; overflow: hidden;">
+                <div class="event-slide-bg" style="position: absolute; inset: 0; background: linear-gradient(125deg, #BE123C 0%, #E11D48 52%, #FB7185 100%); z-index: 0;"></div>
+                <div style="position: relative; z-index: 2;">
+                    <div class="slide-stagger-1" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.25);">
+                            <i class="fa-solid fa-star me-1" style="color: #FDE68A;"></i> Event Highlight 2 of 3
+                        </span>
+                        <span style="font-size: 0.78rem; color: rgba(255, 255, 255, 0.88); font-weight: 600;">
                             <i class="fa-solid fa-clock me-1"></i> Featured Drive
                         </span>
                     </div>
 
-                    <h3 style="font-size: 1.75rem; color: var(--navy-900); font-weight: 800; margin-bottom: 0.75rem; line-height: 1.25;">
+                    <h3 class="slide-stagger-2" style="font-size: 1.68rem; color: #FFFFFF; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.22;">
                         Annual Mega Placement Drive 2024
                     </h3>
 
-                    <p style="color: var(--text-secondary); font-size: 1rem; line-height: 1.6; margin-bottom: 0; max-width: 680px;">
+                    <p class="slide-stagger-3" style="color: rgba(255, 255, 255, 0.92); font-size: 0.92rem; line-height: 1.55; margin-bottom: 0; max-width: 620px;">
                         50+ top IT hiring companies visited Learnmore Technologies campus for candidate placement interviews and direct job offers.
                     </p>
                 </div>
 
-                <div style="background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: white; border-radius: 16px; padding: 2rem; text-align: center; box-shadow: var(--shadow-sm);">
-                    <div style="width: 56px; height: 56px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 1.75rem; margin-bottom: 0.75rem;">
-                        <i class="fa-solid fa-trophy"></i>
+                <div style="display: flex; align-items: center; justify-content: flex-end; position: relative; z-index: 2;">
+                    <div class="slide-showcase-zoom" style="background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px); color: var(--text-primary); border-radius: 16px; padding: 1.45rem 1.75rem; text-align: center; box-shadow: 0 10px 26px rgba(136, 19, 55, 0.22); width: 100%; max-width: 245px;">
+                        <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 0.6rem;">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-primary);">Placement Fest</div>
+                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">Learnmore Technologies</div>
                     </div>
-                    <div style="font-weight: 800; font-size: 1.15rem; color: white;">Placement Fest</div>
-                    <div style="font-size: 0.825rem; opacity: 0.9; margin-top: 4px;">Learnmore Technologies</div>
                 </div>
             </div>
         </div>
 
-        <!-- Event Slide 2 -->
-        <div class="event-slide" data-index="1" style="display: none; opacity: 0; transition: opacity 0.4s ease-in-out;">
-            <div style="display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 2rem; align-items: center; padding: 2.25rem 2.75rem; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); min-height: 220px;">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.85rem;">
-                        <span class="badge-status badge-success" style="font-size: 0.8rem; padding: 4px 10px;">
-                            <i class="fa-solid fa-code me-1"></i> Event Highlight 2 of 3
+        <!-- Event Slide 3 (Full-Stack Hackathon - Emerald Mint Gradient) -->
+        <div class="event-slide" data-index="2" style="display: none; opacity: 0;">
+            <div style="display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.75rem; align-items: center; padding: 2rem 2.25rem; border-radius: 16px; color: #FFFFFF; min-height: 195px; position: relative; overflow: hidden;">
+                <div class="event-slide-bg" style="position: absolute; inset: 0; background: linear-gradient(125deg, #047857 0%, #10B981 55%, #34D399 100%); z-index: 0;"></div>
+                <div style="position: relative; z-index: 2;">
+                    <div class="slide-stagger-1" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.25);">
+                            <i class="fa-solid fa-code me-1"></i> Event Highlight 3 of 3
                         </span>
-                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">
+                        <span style="font-size: 0.78rem; color: rgba(255, 255, 255, 0.88); font-weight: 600;">
                             <i class="fa-solid fa-clock me-1"></i> Tech Hackathon
                         </span>
                     </div>
 
-                    <h3 style="font-size: 1.75rem; color: var(--navy-900); font-weight: 800; margin-bottom: 0.75rem; line-height: 1.25;">
+                    <h3 class="slide-stagger-2" style="font-size: 1.68rem; color: #FFFFFF; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.22;">
                         Full-Stack Development Hackathon
                     </h3>
 
-                    <p style="color: var(--text-secondary); font-size: 1rem; line-height: 1.6; margin-bottom: 0; max-width: 680px;">
-                        Students showcased innovative AI & Web projects during the 24-hour coding challenge at LMT Tech Center with live jury demos.
+                    <p class="slide-stagger-3" style="color: rgba(255, 255, 255, 0.92); font-size: 0.92rem; line-height: 1.55; margin-bottom: 0; max-width: 620px;">
+                        Students showcased innovative AI &amp; Web projects during the 24-hour coding challenge at LMT Tech Center with live jury demos.
                     </p>
                 </div>
 
-                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border-radius: 16px; padding: 2rem; text-align: center; box-shadow: var(--shadow-sm);">
-                    <div style="width: 56px; height: 56px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 1.75rem; margin-bottom: 0.75rem;">
-                        <i class="fa-solid fa-laptop-code"></i>
+                <div style="display: flex; align-items: center; justify-content: flex-end; position: relative; z-index: 2;">
+                    <div class="slide-showcase-zoom" style="background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px); color: var(--text-primary); border-radius: 16px; padding: 1.45rem 1.75rem; text-align: center; box-shadow: 0 10px 26px rgba(6, 95, 70, 0.2); width: 100%; max-width: 245px;">
+                        <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 0.6rem;">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                        <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-primary);">24h Hackathon</div>
+                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">Learnmore Technologies</div>
                     </div>
-                    <div style="font-weight: 800; font-size: 1.15rem; color: white;">24h Hackathon</div>
-                    <div style="font-size: 0.825rem; opacity: 0.9; margin-top: 4px;">Learnmore Technologies</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Event Slide 3 -->
-        <div class="event-slide" data-index="2" style="display: none; opacity: 0; transition: opacity 0.4s ease-in-out;">
-            <div style="display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 2rem; align-items: center; padding: 2.25rem 2.75rem; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); min-height: 220px;">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.85rem;">
-                        <span class="badge-status badge-purple" style="font-size: 0.8rem; padding: 4px 10px;">
-                            <i class="fa-solid fa-award me-1"></i> Event Highlight 3 of 3
-                        </span>
-                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">
-                            <i class="fa-solid fa-clock me-1"></i> Award Ceremony
-                        </span>
-                    </div>
-
-                    <h3 style="font-size: 1.75rem; color: var(--navy-900); font-weight: 800; margin-bottom: 0.75rem; line-height: 1.25;">
-                        Excellence & Graduation Award Ceremony
-                    </h3>
-
-                    <p style="color: var(--text-secondary); font-size: 1rem; line-height: 1.6; margin-bottom: 0; max-width: 680px;">
-                        Celebrating 80%+ graduation rate and honoring top performers with placement certificates & salary hike badges.
-                    </p>
-                </div>
-
-                <div style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color: white; border-radius: 16px; padding: 2rem; text-align: center; box-shadow: var(--shadow-sm);">
-                    <div style="width: 56px; height: 56px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 1.75rem; margin-bottom: 0.75rem;">
-                        <i class="fa-solid fa-medal"></i>
-                    </div>
-                    <div style="font-weight: 800; font-size: 1.15rem; color: white;">Graduation Honor</div>
-                    <div style="font-size: 0.825rem; opacity: 0.9; margin-top: 4px;">Learnmore Technologies</div>
                 </div>
             </div>
         </div>
 
         <!-- Slideshow Controls & Progress Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 2.25rem; background: #f1f5f9; border-top: 1px solid var(--border-light);">
-            <!-- Dots (3 Event Dots) -->
-            <div style="display: flex; gap: 8px;" id="carouselDots">
-                <div onclick="manuallyGoToSlide(0)" class="dot-item active-dot" style="width: 12px; height: 12px; border-radius: 50%; background: var(--indigo-600); cursor: pointer; transition: all 0.3s ease;"></div>
-                <div onclick="manuallyGoToSlide(1)" class="dot-item" style="width: 12px; height: 12px; border-radius: 50%; background: var(--text-light); cursor: pointer; transition: all 0.3s ease;"></div>
-                <div onclick="manuallyGoToSlide(2)" class="dot-item" style="width: 12px; height: 12px; border-radius: 50%; background: var(--text-light); cursor: pointer; transition: all 0.3s ease;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.65rem 0.25rem;">
+            <div style="display: flex; gap: 8px; align-items: center;" id="carouselDots">
+                <div onclick="manuallyGoToSlide(0)" class="dot-item active-dot" role="button" aria-label="Slide 1"></div>
+                <div onclick="manuallyGoToSlide(1)" class="dot-item" role="button" aria-label="Slide 2"></div>
+                <div onclick="manuallyGoToSlide(2)" class="dot-item" role="button" aria-label="Slide 3"></div>
             </div>
 
-            <!-- Navigation Controls -->
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <button onclick="manuallyPrevSlide()" class="btn-lmt btn-secondary-glass" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; border-radius: 50%;">
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <span id="carouselPauseHint" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-right: 4px; opacity: 0; transition: opacity 0.2s ease;">Paused</span>
+                <button onclick="manuallyPrevSlide()" class="btn-lmt btn-secondary-glass" style="width: 30px; height: 30px; padding: 0; font-size: 0.75rem; border-radius: 50%;" aria-label="Previous slide">
                     <i class="fa-solid fa-chevron-left"></i>
                 </button>
-                <button onclick="manuallyNextSlide()" class="btn-lmt btn-secondary-glass" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; border-radius: 50%;">
+                <button onclick="manuallyNextSlide()" class="btn-lmt btn-secondary-glass" style="width: 30px; height: 30px; padding: 0; font-size: 0.75rem; border-radius: 50%;" aria-label="Next slide">
                     <i class="fa-solid fa-chevron-right"></i>
                 </button>
             </div>
         </div>
+        <div class="carousel-progress-track">
+            <div id="carouselProgressBar" class="carousel-progress-fill"></div>
+        </div>
     </div>
 </div>
 
-<!-- SIDE-BY-SIDE LAYOUT: LEFT SIDE (2 CORE CARDS) & RIGHT SIDE (COMPANY PORTALS TABLE) -->
-<div style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; margin-top: 1.5rem; margin-bottom: 2.5rem; align-items: start;" class="home-main-layout">
+<!-- CORE MANAGEMENT OPERATIONS (4 GLOWING PASTEL 3D CARDS) -->
+<div style="margin-bottom: 2.25rem;" class="reveal-on-scroll">
+    <h2 style="font-size: 1.22rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
+        <span style="width: 32px; height: 32px; border-radius: 10px; background: #FFE4E6; color: #E11D48; display: inline-flex; align-items: center; justify-content: center; font-size: 0.92rem;">
+            <i class="fa-solid fa-cubes-stacked"></i>
+        </span>
+        Core Management Operations
+    </h2>
 
-    <!-- LEFT COLUMN: Core Management Operations (2 Cards) -->
-    <div>
-        <h2 style="font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; color: var(--navy-900);">
-            <i class="fa-solid fa-cubes-stacked" style="color: var(--indigo-600);"></i> Core Management Operations
-        </h2>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem;">
-            <!-- Placement Directory -->
-            <div class="feature-card" style="margin: 0; display: flex; flex-direction: column; justify-content: space-between;">
-                <div>
-                    <div class="card-icon">
+    <div class="stagger-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 1.25rem;">
+        <!-- Placement Directory -->
+        <div class="feature-card op-card-rose tilt-card-3d" style="margin: 0; padding: 1.45rem; border-radius: 18px;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+                    <div class="card-icon" style="width: 44px; height: 44px; margin-bottom: 0; background: #FECDD3; color: #E11D48; border-radius: 12px;">
                         <i class="fa-solid fa-graduation-cap"></i>
                     </div>
-                    <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--navy-900);">Placement Directory</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.5;">
-                        Browse candidate records, track Round 1, Round 2 & Final interview stages, and export company-wise data reports.
-                    </p>
+                    <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #FFE4E6; color: #BE123C; border: 1px solid #FDA4AF;">Candidates</span>
                 </div>
-                <a href="{% url 'placements' %}" class="btn-lmt btn-primary-gradient" style="justify-content: center;">
-                    View Directory <i class="fa-solid fa-arrow-right ms-1"></i>
-                </a>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem; color: var(--text-primary);">Placement Directory</h3>
+                <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 1.15rem; line-height: 1.5;">
+                    Browse candidate records, track Round 1, Round 2 &amp; Final interview stages, and export company-wise reports.
+                </p>
             </div>
+            <a href="{% url 'placements' %}" class="btn-lmt btn-magnetic" style="justify-content: center; border-radius: 9999px; background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF; box-shadow: 0 6px 14px rgba(225, 29, 72, 0.25);">
+                View Directory <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
 
-            <!-- Asset Inventory -->
-            <div class="feature-card" style="margin: 0; display: flex; flex-direction: column; justify-content: space-between;">
-                <div>
-                    <div class="card-icon" style="background: var(--emerald-50); color: var(--emerald-600);">
+        <!-- Asset Inventory -->
+        <div class="feature-card op-card-mint tilt-card-3d" style="margin: 0; padding: 1.45rem; border-radius: 18px;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+                    <div class="card-icon" style="width: 44px; height: 44px; margin-bottom: 0; background: #A7F3D0; color: #059669; border-radius: 12px;">
                         <i class="fa-solid fa-boxes-packing"></i>
                     </div>
-                    <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--navy-900);">Asset Inventory</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.5;">
-                        Manage Laptops, Desktops, Fans, Wi-Fi Routers, and Mobiles with serial numbers and purchase details.
-                    </p>
+                    <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #D1FAE5; color: #047857; border: 1px solid #6EE7B7;">Hardware</span>
                 </div>
-                <a href="{% url 'registered_assets' %}" class="btn-lmt btn-emerald" style="justify-content: center;">
-                    View Inventory <i class="fa-solid fa-arrow-right ms-1"></i>
-                </a>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem; color: var(--text-primary);">Asset Inventory</h3>
+                <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 1.15rem; line-height: 1.5;">
+                    Manage Laptops, Desktops, Fans, Wi-Fi Routers, and Mobiles with serial numbers and purchase details.
+                </p>
             </div>
+            <a href="{% url 'registered_assets' %}" class="btn-lmt btn-magnetic" style="justify-content: center; border-radius: 9999px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);">
+                View Inventory <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Expense Logs -->
+        <div class="feature-card op-card-gold tilt-card-3d" style="margin: 0; padding: 1.45rem; border-radius: 18px;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+                    <div class="card-icon" style="width: 44px; height: 44px; margin-bottom: 0; background: #FDE68A; color: #D97706; border-radius: 12px;">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">Finance</span>
+                </div>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem; color: var(--text-primary);">Expense Logs</h3>
+                <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 1.15rem; line-height: 1.5;">
+                    Review daily expense claims, monitor approval status, and verify employee reimbursements.
+                </p>
+            </div>
+            <a href="{% url 'expense_registered' %}" class="btn-lmt btn-magnetic" style="justify-content: center; border-radius: 9999px; background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%); color: #1F242D; box-shadow: 0 6px 14px rgba(245, 158, 11, 0.25);">
+                Open Expense Logs <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Call Recordings -->
+        <div class="feature-card op-card-orchid tilt-card-3d" style="margin: 0; padding: 1.45rem; border-radius: 18px;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+                    <div class="card-icon" style="width: 44px; height: 44px; margin-bottom: 0; background: #E9D5FF; color: #7C3AED; border-radius: 12px;">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #F3E8FF; color: #6D28D9; border: 1px solid #D8B4FE;">Telecalling</span>
+                </div>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.4rem; color: var(--text-primary);">Call Recordings</h3>
+                <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 1.15rem; line-height: 1.5;">
+                    Listen to candidate phone recordings, filter by telecaller, and track talking durations.
+                </p>
+            </div>
+            <a href="{% url 'call_recordings_hub' %}" class="btn-lmt btn-magnetic" style="justify-content: center; border-radius: 9999px; background: linear-gradient(135deg, #A855F7 0%, #7C3AED 100%); color: #FFFFFF; box-shadow: 0 6px 14px rgba(124, 58, 237, 0.25);">
+                Open Recordings <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM SIDE-BY-SIDE: LEARNING TRACKS + COMPANY PORTALS -->
+<div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.85rem; align-items: start;" class="home-main-layout reveal-on-scroll">
+    <!-- LEFT: Explore LMT Programs & Highlights -->
+    <div>
+        <h2 style="font-size: 1.18rem; margin-bottom: 0.9rem; display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
+            <span style="width: 32px; height: 32px; border-radius: 10px; background: #D1FAE5; color: #059669; display: inline-flex; align-items: center; justify-content: center; font-size: 0.92rem;">
+                <i class="fa-solid fa-compass"></i>
+            </span>
+            Explore LMT Programs &amp; Highlights
+        </h2>
+
+        <div class="stagger-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.85rem;">
+            <a href="{% url 'it_courses' %}" class="track-tile track-tile-rose">
+                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 11px; background: #FFE4E6; color: #E11D48; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">IT &amp; Software Courses</div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted);">Full-stack, Cloud &amp; Python</div>
+                </div>
+            </a>
+
+            <a href="{% url 'business' %}" class="track-tile track-tile-gold">
+                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 11px; background: #FEF3C7; color: #D97706; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">Business Skills</div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted);">Analytics &amp; Strategy</div>
+                </div>
+            </a>
+
+            <a href="{% url 'management' %}" class="track-tile track-tile-orchid">
+                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 11px; background: #F3E8FF; color: #7C3AED; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+                    <i class="fa-solid fa-diagram-project"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">Management Track</div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted);">Leadership &amp; Operations</div>
+                </div>
+            </a>
+
+            <a href="{% url 'teaching' %}" class="track-tile track-tile-mint">
+                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 11px; background: #D1FAE5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">Teaching &amp; Mentoring</div>
+                    <div style="font-size: 0.74rem; color: var(--text-muted);">Trainer Enablement</div>
+                </div>
+            </a>
         </div>
     </div>
 
-    <!-- RIGHT COLUMN: Company Portals Table -->
+    <!-- RIGHT: Company Portals -->
     <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
-            <h2 style="font-size: 1.25rem; margin-bottom: 0; display: flex; align-items: center; gap: 10px; color: var(--navy-900);">
-                <i class="fa-solid fa-globe" style="color: var(--indigo-600); font-size: 1.3rem;"></i> Company Portals
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 10px;">
+            <h2 style="font-size: 1.18rem; margin-bottom: 0; display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
+                <span style="width: 32px; height: 32px; border-radius: 10px; background: #F3E8FF; color: #7C3AED; display: inline-flex; align-items: center; justify-content: center; font-size: 0.92rem;">
+                    <i class="fa-solid fa-globe"></i>
+                </span>
+                Company Portals
             </h2>
             {% if request.session.is_faculty %}
-                <a href="{% url 'manage_portals' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;">
-                    <i class="fa-solid fa-gear me-1"></i> Manage Links
+                <a href="{% url 'manage_portals' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.34rem 0.8rem; font-size: 0.78rem; color: #7C3AED; border-radius: 9999px;">
+                    <i class="fa-solid fa-gear"></i> Manage Links
                 </a>
             {% endif %}
         </div>
 
-        <div class="glass-panel" style="padding: 0; overflow: hidden; width: 100%; box-shadow: var(--shadow-sm);">
-            <div class="table-container" style="border: none;">
-                <table class="lmt-table" style="width: 100%;">
+        <div class="glass-panel" style="padding: 0; overflow: hidden; width: 100%; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border: 1.5px solid #E9D5FF; box-shadow: 0 12px 28px -6px rgba(124, 58, 237, 0.16); border-radius: 16px;">
+            <div class="table-container" style="border: none; background: transparent;">
+                <table class="lmt-table" style="width: 100%; background: transparent;">
                     <thead>
                         <tr>
-                            <th style="width: 45px;">#</th>
-                            <th>Company Portal Name</th>
+                            <th style="width: 45px; background: rgba(250, 250, 252, 0.8);">#</th>
+                            <th style="background: rgba(250, 250, 252, 0.8);">Company Portal Name</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for portal in nav_portal_links %}
-                            <tr>
-                                <td style="color: var(--text-muted); font-weight: 600; width: 45px; vertical-align: middle;">{{ forloop.counter }}</td>
-                                <td style="padding: 0.8rem 1rem; vertical-align: middle;">
-                                    <a href="{{ portal.url }}" target="_blank" style="font-weight: 700; font-size: 0.95rem; color: var(--navy-900); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;" class="portal-row-link">
-                                        <i class="fa-solid fa-globe" style="color: var(--indigo-600); font-size: 1.05rem;"></i>
+                            <tr class="portal-row-hover">
+                                <td style="color: var(--text-muted); font-weight: 700; width: 45px; vertical-align: middle;">{{ forloop.counter }}</td>
+                                <td style="padding: 0.82rem 1rem; vertical-align: middle;">
+                                    <a href="{{ portal.url }}" target="_blank" style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 10px;" class="portal-row-link">
+                                        <i class="fa-solid fa-globe" style="color: #7C3AED; font-size: 1rem;"></i>
                                         <span>{{ portal.title }}</span>
                                     </a>
                                 </td>
@@ -231,7 +425,7 @@
             </div>
         </div>
     </div>
-
+</div>
 </div>
 
 <style>
@@ -239,52 +433,76 @@
     .home-main-layout {
         grid-template-columns: 1fr !important;
     }
+    .event-slide > div {
+        grid-template-columns: 1fr !important;
+        padding: 1.75rem 1.5rem !important;
+    }
 }
 </style>
 
-<!-- Direct Automatic 2-Second Switcher JavaScript -->
+<!-- Smooth Automatic 2-Second Carousel with Progress Bar & Pause-on-Hover -->
 <script>
     (function() {
         let activeIdx = 0;
         let autoTimer = null;
+        let isPaused = false;
+        const SLIDE_MS = 2000;
 
-        function updateSlideUI(newIdx) {
+        function resetProgressBar(paused) {
+            const bar = document.getElementById('carouselProgressBar');
+            if (!bar) return;
+            bar.style.transition = 'none';
+            bar.style.transform = 'scaleX(0)';
+            if (paused) return;
+            void bar.offsetWidth; // trigger reflow once per slide switch
+            bar.style.transition = 'transform ' + SLIDE_MS + 'ms linear';
+            bar.style.transform = 'scaleX(1)';
+        }
+
+        function updateSlideUI(newIdx, dir) {
             const slides = document.querySelectorAll('.event-slide');
             const dots = document.querySelectorAll('.dot-item');
             if (!slides || slides.length === 0) return;
 
+            const offset = dir === 'prev' ? '-14px' : '14px';
             slides.forEach((s, i) => {
+                s.style.transition = 'opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
                 if (i === newIdx) {
                     s.style.display = 'block';
-                    setTimeout(() => { s.style.opacity = '1'; }, 20);
+                    s.style.opacity = '0';
+                    s.style.transform = 'translateX(' + offset + ') scale(0.99)';
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            s.style.opacity = '1';
+                            s.style.transform = 'translateX(0) scale(1)';
+                        });
+                    });
                 } else {
                     s.style.display = 'none';
                     s.style.opacity = '0';
+                    s.style.transform = 'translateX(0)';
                 }
             });
 
             dots.forEach((d, i) => {
-                if (i === newIdx) {
-                    d.style.background = 'var(--indigo-600)';
-                    d.style.transform = 'scale(1.3)';
-                } else {
-                    d.style.background = 'var(--text-light)';
-                    d.style.transform = 'scale(1)';
-                }
+                d.classList.toggle('active-dot', i === newIdx);
             });
 
             activeIdx = newIdx;
+            resetProgressBar(isPaused);
         }
 
         function autoNext() {
+            if (isPaused) return;
             const slides = document.querySelectorAll('.event-slide');
             if (!slides || slides.length <= 1) return;
             let nextIdx = (activeIdx + 1) % slides.length;
-            updateSlideUI(nextIdx);
+            updateSlideUI(nextIdx, 'next');
         }
 
         window.manuallyGoToSlide = function(idx) {
-            updateSlideUI(idx);
+            const dir = idx < activeIdx ? 'prev' : 'next';
+            updateSlideUI(idx, dir);
             restartTimer();
         };
 
@@ -292,7 +510,7 @@
             const slides = document.querySelectorAll('.event-slide');
             if (!slides || slides.length <= 1) return;
             let nextIdx = (activeIdx + 1) % slides.length;
-            updateSlideUI(nextIdx);
+            updateSlideUI(nextIdx, 'next');
             restartTimer();
         };
 
@@ -300,28 +518,60 @@
             const slides = document.querySelectorAll('.event-slide');
             if (!slides || slides.length <= 1) return;
             let prevIdx = (activeIdx - 1 + slides.length) % slides.length;
-            updateSlideUI(prevIdx);
+            updateSlideUI(prevIdx, 'prev');
             restartTimer();
         };
 
         function startTimer() {
-            if (!autoTimer) {
-                autoTimer = setInterval(autoNext, 2000); // 2000 milliseconds = 2 seconds
+            if (!autoTimer && !isPaused) {
+                autoTimer = setInterval(autoNext, SLIDE_MS);
             }
+            resetProgressBar(isPaused);
         }
 
-        function restartTimer() {
+        function stopTimer() {
             if (autoTimer) {
                 clearInterval(autoTimer);
                 autoTimer = null;
             }
+        }
+
+        function restartTimer() {
+            stopTimer();
+            startTimer();
+        }
+
+        function bindHoverPause() {
+            const container = document.getElementById('eventCarouselContainer');
+            const hint = document.getElementById('carouselPauseHint');
+            if (!container) return;
+
+            function setPaused(paused) {
+                isPaused = paused;
+                if (hint) hint.style.opacity = paused ? '1' : '0';
+                if (paused) {
+                    stopTimer();
+                    resetProgressBar(true);
+                } else {
+                    startTimer();
+                }
+            }
+
+            container.addEventListener('mouseenter', () => setPaused(true));
+            container.addEventListener('mouseleave', () => setPaused(false));
+            container.addEventListener('focusin', () => setPaused(true));
+            container.addEventListener('focusout', () => setPaused(false));
+        }
+
+        function initCarousel() {
+            bindHoverPause();
             startTimer();
         }
 
         if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            startTimer();
+            initCarousel();
         } else {
-            document.addEventListener('DOMContentLoaded', startTimer);
+            document.addEventListener('DOMContentLoaded', initCarousel);
         }
     })();
 </script>

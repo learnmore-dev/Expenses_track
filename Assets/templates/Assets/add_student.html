@@ -3,36 +3,35 @@
 {% block title %}{% if is_edit %}Edit Candidate Details{% else %}Add Placement Candidate{% endif %} | LMT Portal{% endblock %}
 
 {% block content %}
-<div style="max-width: 660px; margin: 0 auto;">
+<div style="max-width: 680px; margin: 0 auto;">
     <div style="margin-bottom: 1.5rem;">
         <a href="{% url 'placements' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.45rem 1rem;">
-            <i class="fa-solid fa-arrow-left me-1"></i> Back to Placement Directory
+            <i class="fa-solid fa-arrow-left"></i> Back to Placement Directory
         </a>
     </div>
 
-    <div class="glass-panel" style="padding: 2.25rem;">
+    <div class="glass-panel" style="padding: 2.25rem; border-top: 4px solid var(--rose-pink);">
         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-            <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--primary-gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; box-shadow: var(--shadow-sm);">
+            <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--rose-pink); color: var(--primary-wine); display: flex; align-items: center; justify-content: center; font-size: 1.35rem;">
                 <i class="fa-solid {% if is_edit %}fa-user-pen{% else %}fa-user-plus{% endif %}"></i>
             </div>
             <div>
-                <h2 style="font-size: 1.4rem; margin-bottom: 0.25rem; color: var(--navy-900);">
+                <h2 style="font-size: 1.4rem; margin-bottom: 0.2rem; color: var(--text-primary);">
                     {% if is_edit %}Edit Candidate: {{ student.shortlisted_candidate_name }}{% else %}Add Candidate Interview Record{% endif %}
                 </h2>
-                <p style="color: var(--text-secondary); font-size: 0.88rem;">Log candidate info, target company, & interview round status</p>
+                <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0;">Log candidate info, target company, & interview round status</p>
             </div>
         </div>
 
         {% if not is_edit and existing_candidates %}
-            <!-- Helper: Select Existing Candidate to add 2nd/3rd Company -->
-            <div style="background: #eef2ff; border: 1px solid rgba(79, 70, 229, 0.2); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-                <label class="form-label" style="color: var(--indigo-600); margin-bottom: 0.35rem;">
+            <div style="background: var(--rose-soft); border: 1px solid var(--rose-pink); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+                <label class="form-label" style="color: var(--primary-wine); margin-bottom: 0.35rem;">
                     <i class="fa-solid fa-bolt me-1"></i> Quick Auto-Fill for Existing Student (Adding 2nd/3rd Company Interview)
                 </label>
-                <select id="existingCandidateSelect" class="form-input" onchange="autoFillCandidate(this)" style="font-size: 0.88rem; background: white;">
+                <select id="existingCandidateSelect" class="form-input" onchange="autoFillCandidate(this)" style="font-size: 0.88rem; background: #FFFFFF;">
                     <option value="">-- Choose Existing Student to Auto-Fill Details --</option>
                     {% for cand in existing_candidates %}
-                        <option value="{{ cand.email_id }}" 
+                        <option value="{{ cand.email_id }}"
                                 data-name="{{ cand.shortlisted_candidate_name }}"
                                 data-email="{{ cand.email_id }}"
                                 data-contact="{{ cand.contact_number }}"
@@ -51,23 +50,23 @@
             {% csrf_token %}
 
             <div class="form-group">
-                <label class="form-label"><i class="fa-solid fa-user me-1" style="color: var(--indigo-600);"></i> Candidate Name</label>
+                <label class="form-label"><i class="fa-solid fa-user me-1" style="color: var(--primary-wine);"></i> Candidate Name</label>
                 <input type="text" name="shortlisted_candidate_name" id="id_shortlisted_candidate_name" class="form-input" value="{{ form.shortlisted_candidate_name.value|default:'' }}" placeholder="Candidate Full Name" required>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
                 <div class="form-group">
-                    <label class="form-label"><i class="fa-solid fa-phone me-1" style="color: var(--emerald-600);"></i> Contact Number</label>
+                    <label class="form-label"><i class="fa-solid fa-phone me-1" style="color: var(--emerald-green);"></i> Contact Number</label>
                     <input type="text" name="contact_number" id="id_contact_number" class="form-input" value="{{ form.contact_number.value|default:'' }}" placeholder="Mobile Number">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label"><i class="fa-solid fa-envelope me-1" style="color: var(--blue-600);"></i> Email Address</label>
+                    <label class="form-label"><i class="fa-solid fa-envelope me-1" style="color: var(--secondary-plum);"></i> Email Address</label>
                     <input type="email" name="email_id" id="id_email_id" class="form-input" value="{{ form.email_id.value|default:'' }}" placeholder="Email Address" required>
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;">
                 <div class="form-group">
                     <label class="form-label">Qualification</label>
                     <input type="text" name="highest_qualification" id="id_highest_qualification" class="form-input" value="{{ form.highest_qualification.value|default:'' }}" placeholder="B.E / B.Tech / MCA">
@@ -83,22 +82,21 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label"><i class="fa-solid fa-graduation-cap me-1" style="color: var(--indigo-600);"></i> LMT Course Undergone</label>
+                <label class="form-label"><i class="fa-solid fa-graduation-cap me-1" style="color: var(--primary-wine);"></i> LMT Course Undergone</label>
                 <input type="text" name="course_undergone_in_learnmore_technologies" id="id_course_undergone_in_learnmore_technologies" class="form-input" value="{{ form.course_undergone_in_learnmore_technologies.value|default:'' }}" placeholder="Full Stack Python / Java">
             </div>
 
             <div class="form-group">
-                <label class="form-label"><i class="fa-solid fa-building me-1" style="color: var(--purple-600);"></i> Select Interviewed Company</label>
+                <label class="form-label"><i class="fa-solid fa-building me-1" style="color: var(--secondary-plum);"></i> Select Interviewed Company</label>
                 {{ form.company }}
             </div>
 
-            <!-- Interview Stage Checkboxes -->
-            <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.25rem; margin-top: 1rem; margin-bottom: 1.5rem;">
-                <label class="form-label" style="margin-bottom: 0.75rem; color: var(--navy-900); font-weight: 700;">
-                    <i class="fa-solid fa-list-check me-1" style="color: var(--emerald-600);"></i> Interview Stages Status for Selected Company
+            <div style="background: var(--bg-main); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1.25rem; margin-top: 1rem; margin-bottom: 1.5rem;">
+                <label class="form-label" style="margin-bottom: 0.75rem; color: var(--text-primary); font-weight: 700;">
+                    <i class="fa-solid fa-list-check me-1" style="color: var(--emerald-green);"></i> Interview Stages Status for Selected Company
                 </label>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem;">
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
                         {{ form.attended_interview }} Attended Interview
                     </label>
@@ -111,14 +109,14 @@
                         {{ form.second_round }} Second Round Cleared
                     </label>
 
-                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; color: var(--emerald-700); font-weight: 700;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; color: var(--emerald-green); font-weight: 700;">
                         {{ form.final_round }} Final Selection / Placed
                     </label>
                 </div>
             </div>
 
-            <button type="submit" class="btn-lmt btn-primary-gradient" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
-                <i class="fa-solid fa-floppy-disk me-1"></i> {% if is_edit %}Update Candidate Record{% else %}Save Interview Record{% endif %}
+            <button type="submit" class="btn-lmt btn-wine" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+                <i class="fa-solid fa-floppy-disk"></i> {% if is_edit %}Update Candidate Record{% else %}Save Interview Record{% endif %}
             </button>
         </form>
     </div>

@@ -4,42 +4,69 @@
 
 {% block content %}
 <div class="auth-wrapper">
-    <div class="auth-card">
+    <div class="auth-card" style="border-top: 4px solid var(--primary-wine);">
         <div style="text-align: center; margin-bottom: 2rem;">
-            <div style="width: 56px; height: 56px; border-radius: 16px; background: var(--navy-900); display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 1.6rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem;">
+            <div style="width: 58px; height: 58px; border-radius: 16px; background: linear-gradient(135deg, var(--primary-wine) 0%, var(--secondary-plum) 65%, var(--accent-gold) 140%); display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 1.55rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem;">
                 <i class="fa-solid fa-user-lock"></i>
             </div>
-            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem; color: var(--navy-900);">Welcome Back</h2>
-            <p style="color: var(--text-secondary); font-size: 0.9rem;">Sign in to access your LMT dashboard</p>
+            <h2 style="font-size: 1.55rem; margin-bottom: 0.25rem; color: var(--text-primary);">Welcome Back</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Sign in to access your LMT dashboard</p>
         </div>
 
         <form method="post" action="{% url 'login' %}">
             {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
 
             {% if form.non_field_errors %}
-                <div style="background: var(--rose-50); border: 1px solid rgba(225, 29, 72, 0.3); color: var(--rose-700); padding: 0.75rem; border-radius: 8px; font-size: 0.88rem; margin-bottom: 1rem;">
-                    {{ form.non_field_errors.0 }}
+                <div class="alert-custom alert-error" style="padding: 0.75rem; font-size: 0.88rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>{{ form.non_field_errors.0 }}</span>
                 </div>
             {% endif %}
 
             <div class="form-group">
-                <label class="form-label"><i class="fa-solid fa-user me-1" style="color: var(--indigo-600);"></i> Username</label>
-                <input type="text" name="username" class="form-input" placeholder="Enter your username" required autofocus>
+                <label class="form-label" for="id_username"><i class="fa-solid fa-user me-1" style="color: var(--primary-wine);"></i> Username</label>
+                <input type="text" id="id_username" name="username" value="{{ form.username.value|default:'' }}" class="form-input" placeholder="Enter your username" autocomplete="username" required autofocus>
             </div>
 
             <div class="form-group">
-                <label class="form-label"><i class="fa-solid fa-key me-1" style="color: var(--indigo-600);"></i> Password</label>
-                <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                    <label class="form-label" for="id_password" style="margin-bottom: 0;"><i class="fa-solid fa-key me-1" style="color: var(--secondary-plum);"></i> Password</label>
+                    <a href="{% url 'forgot_password' %}" style="font-size: 0.82rem; font-weight: 700; color: var(--secondary-plum);">
+                        Forgot Password?
+                    </a>
+                </div>
+                <div style="position: relative;">
+                    <input type="password" id="id_password" name="password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required style="padding-right: 2.75rem;">
+                    <button type="button" onclick="togglePwdVisibility('id_password', this)" aria-label="Show or hide password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px 6px;">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
             </div>
 
-            <button type="submit" class="btn-lmt btn-primary-gradient" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">
-                Sign In to Account <i class="fa-solid fa-arrow-right-to-bracket ms-1"></i>
+            <button type="submit" class="btn-lmt btn-wine btn-magnetic" style="width: 100%; margin-top: 1rem; padding: 0.82rem;">
+                Sign In to Account <i class="fa-solid fa-arrow-right-to-bracket"></i>
             </button>
         </form>
 
-        <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); font-size: 0.88rem; color: var(--text-muted);">
-            <i class="fa-solid fa-shield-halved me-1" style="color: var(--indigo-600);"></i> Employee accounts are created & provided directly by the Admin.
+        <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--text-muted);">
+            <i class="fa-solid fa-shield-halved me-1" style="color: var(--secondary-plum);"></i> Employee accounts &amp; password resets are managed by your Admin.
         </div>
     </div>
 </div>
+
+<script>
+function togglePwdVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    const icon = btn.querySelector('i');
+    if (icon) {
+        icon.className = isHidden ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    }
+}
+</script>
 {% endblock %}
