@@ -69,6 +69,27 @@
     </div>
 </div>
 
+{% if pending_reset_count > 0 %}
+<div class="glass-panel" style="padding: 1rem 1.4rem; margin-bottom: 1.5rem; border-left: 4px solid #E11D48; background: linear-gradient(135deg, #FFF1F2 0%, #FFFFFF 100%); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #FFE4E6; color: #E11D48; display: inline-flex; align-items: center; justify-content: center;">
+            <i class="fa-solid fa-unlock-keyhole"></i>
+        </span>
+        <div>
+            <div style="font-weight: 800; color: #9F1239; font-size: 0.96rem;">
+                {{ pending_reset_count }} Pending Employee Password Reset Request{{ pending_reset_count|pluralize }}
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                Review employee reset requests and assign new temporary passwords.
+            </div>
+        </div>
+    </div>
+    <a href="{% url 'manage_users' %}" class="btn-lmt btn-wine btn-magnetic" style="padding: 0.5rem 1rem; font-size: 0.84rem;">
+        Review &amp; Reset Passwords →
+    </a>
+</div>
+{% endif %}
+
 <!-- STATISTICS CARDS: Rose Pink, Soft Sage, Lavender & Peach -->
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
     <h2 style="font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
@@ -472,12 +493,12 @@
                                     <span style="width: 26px; height: 26px; border-radius: 8px; background: var(--rose-soft); color: var(--primary-wine); display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;">
                                         <i class="fa-solid fa-user"></i>
                                     </span>
-                                    {{ student.shortlisted_candidate_name|default:student.name }}
+                                    {{ student.shortlisted_candidate_name|default:"Candidate" }}
                                 </span>
                             </td>
-                            <td style="color: var(--text-secondary);">{{ student.company.name|default:student.company_name|default:"Not Specified" }}</td>
+                            <td style="color: var(--text-secondary);">{% if student.company %}{{ student.company.name }}{% else %}Not Specified{% endif %}</td>
                             <td>
-                                {% if student.final_round or student.selection_status == 'Selected' or student.status == 'Placed' %}
+                                {% if student.final_round %}
                                     <span class="badge-status badge-success"><i class="fa-solid fa-circle-check"></i> Placed</span>
                                 {% else %}
                                     <span class="badge-status badge-warning"><i class="fa-solid fa-clock"></i> Interviewing</span>
