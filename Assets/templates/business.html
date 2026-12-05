@@ -1,94 +1,123 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Business Courses Page</title>
-     <style>
-        /* Styles for Explore Top Subjects section */
-        .explore-section {
-            padding: 2rem 1rem; 
-            max-width: 900px; 
-            margin: 2rem auto;
-            font-family: Arial, sans-serif;
-        }
-        .explore-section h2 {
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        .subjects-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .subject-box {
-            background-color: #FEF8EC;
-            color: #162A22;
-            border: 1px solid #F3BD63;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: default;
-            user-select: none;
-        }
-        .it-courses-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 2rem 1rem;
-            font-family: Arial, sans-serif;
-        }
-        .it-courses-text p {
-            line-height: 1.5;
-            font-size: 1rem;
-            color: #333;
-        }
-        .it-courses-text ul {
-            margin-top: 1.5rem;
-            list-style-type: none;
-            padding-left: 0;
-            color: #444;
-        }
-        .it-courses-text ul li {
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-        }
-    </style>
-</head>
-<body>
-  <div class='business'>
-    <h1>Online Business Courses</h1>
-      <div class="business">
-          <p> 
-           Discover a full suite of online business courses that will allow you to make better business decisions and succeed in today's competitive business world. 
-           Our courses provide a rich learning experience that will allow you to develop critical business skills in areas such as business management and leadership
-           , entrepreneurship, occupational health and safety, quality management systems, conflict management, customer service, risk assessment, human resources, workplace safety,
-            operations management and more! There are many reasons why you may choose to take a business course. It might give you the chance to progress your career to the next level or it might be an exciting first step towards exploring a new path.
-             Whatever the reason, professionals from all areas of business, from entrepreneurship to management, can benefit from one of our free online business courses. In addition, you have the benefit of taking the programme from the comfort of your own home whilst learning at a pace that suits your lifestyle.
-               Whether you want to kick-start your career and gain the essential business skills employers are looking for or upgrade your business skills and supplement your existing qualifications, our business course offerings will take you a step in the right direction.
-          </p>  
+{% extends 'base.html' %}
+{% load static %}
 
-           <ul>
-                <li>  Courses</li>
-                <li>12,666,318 Learners</li>
-                <li>1,302,034 Certificates & Diplomas Earned</li>
-            </ul>
+{% block title %}Business Skills | LearnMore Technologies Portal{% endblock %}
 
-    </div>
+{% block content %}
+<div class="stagger-sections">
+    <div class="hero-premium" style="margin-bottom: 1.75rem;">
+        <div class="hero-float-orb hero-float-orb-1" aria-hidden="true"></div>
+        <div class="hero-float-orb hero-float-orb-2" aria-hidden="true"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div style="flex: 1; min-width: 280px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <span class="badge-status badge-gold" style="font-size: 0.76rem; padding: 5px 12px;">
+                        <i class="fa-solid fa-chart-line"></i> LMT Business Track
+                    </span>
+                    <span class="badge-status badge-info" style="font-size: 0.76rem; padding: 5px 12px;">
+                        Analytics &amp; Strategy
+                    </span>
+                </div>
 
-      <!-- Explore Top Subjects Section -->
-        <div class="explore-section">
-            <h2>Explore Top <span style="color: #B45309;">Subjects</span></h2>
-            <div class="subjects-grid">
-                <div class="subject-box">management</div>
-                <div class="subject-box">Marketing</div>
-                <div class="subject-box">Business Management</div>
-                <div class="subject-box">slaes</div>
-                <div class="subject-box">Finanace</div>
-                <div class="subject-box">Accounting</div>
-                <div class="subject-box">Business Development</div>
-                <div class="subject-box">Risk management</div>
-                <div class="subject-box">Digital Marketing</div>
-                
+                <h1 class="hero-gradient-title hero-word-reveal" style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.18;">
+                    Business Operations &amp; Growth Skills
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1.25rem; max-width: 620px; line-height: 1.6;">
+                    Build practical proficiency in business analytics, finance, client communication, digital marketing, and strategic operations to support modern teams and entrepreneurship.
+                </p>
+
+                <div class="hero-cta-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{% url 'home' %}" class="btn-lmt btn-secondary-glass btn-magnetic">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Home
+                    </a>
+                    <a href="{% url 'placements' %}" class="btn-lmt btn-gold btn-magnetic">
+                        <i class="fa-solid fa-briefcase"></i> Placement Directory
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-glass-summary" style="min-width: 270px;">
+                <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary); margin-bottom: 0.75rem;">
+                    TRACK SNAPSHOT
+                </div>
+                <div class="hero-kpi-grid stagger-grid">
+                    <div class="snapshot-tile snapshot-tile-rose">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Core Areas</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #D97706; margin-top: 2px;">9 Subjects</div>
+                    </div>
+                    <div class="snapshot-tile snapshot-tile-lavender">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Focus</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #4338CA; margin-top: 2px;">Strategy</div>
+                    </div>
+                    <div class="snapshot-tile snapshot-tile-emerald">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Case Work</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #059669; margin-top: 2px;">Applied</div>
+                    </div>
+                    <div class="snapshot-tile snapshot-tile-orchid">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Career Ready</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #7C3AED; margin-top: 2px;">100%</div>
+                    </div>
+                </div>
             </div>
         </div>
-  </div>
-</body>
-</html>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <a href="{% url 'it_courses' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-laptop-code" style="color: #E11D48;"></i> IT &amp; Software</a>
+        <a href="{% url 'business' %}" class="btn-lmt btn-gold" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chart-line"></i> Business Skills</a>
+        <a href="{% url 'management' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-people-group" style="color: #7C3AED;"></i> Management</a>
+        <a href="{% url 'teaching' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chalkboard-user" style="color: #059669;"></i> Teaching &amp; Mentoring</a>
+        <a href="{% url 'personal' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-compass" style="color: #2563EB;"></i> Career &amp; Soft Skills</a>
+    </div>
+
+    <div class="grid-cards stagger-grid" style="margin-bottom: 1.85rem;">
+        <div class="feature-card op-card-gold tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #FEF3C7; color: #B45309;"><i class="fa-solid fa-coins"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Finance, Accounting &amp; Compliance</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Budgeting, expense tracking, payroll basics, financial reporting, and risk assessment frameworks.
+                </p>
+            </div>
+        </div>
+        <div class="feature-card op-card-rose tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #FFE4E6; color: #BE123C;"><i class="fa-solid fa-bullhorn"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Sales, Marketing &amp; Growth</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Digital marketing, client outreach, customer service excellence, and enterprise business development.
+                </p>
+            </div>
+        </div>
+        <div class="feature-card op-card-mint tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #D1FAE5; color: #059669;"><i class="fa-solid fa-diagram-project"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Quality &amp; Process Systems</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Quality management, workplace safety standards, conflict resolution, and operational efficiency.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel reveal-on-scroll" style="padding: 1.65rem 1.85rem;">
+        <h2 style="font-size: 1.18rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem;">
+            Explore Top Business Subjects
+        </h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Business Management</span>
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Digital Marketing</span>
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Sales &amp; Client Outreach</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Finance &amp; Budgeting</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Accounting</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Business Development</span>
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Risk Management</span>
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Entrepreneurship</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Quality Systems</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

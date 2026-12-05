@@ -1,84 +1,98 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Business Courses Page</title>
-     <style>
-        /* Styles for Explore Top Subjects section */
-        .explore-section {
-            padding: 2rem 1rem; 
-            max-width: 900px; 
-            margin: 2rem auto;
-            font-family: Arial, sans-serif;
-        }
-        .explore-section h2 {
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        .subjects-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .subject-box {
-            background-color: #FEF8EC;
-            color: #162A22;
-            border: 1px solid #F3BD63;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: default;
-            user-select: none;
-        }
-        .it-courses-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 2rem 1rem;
-            font-family: Arial, sans-serif;
-        }
-        .it-courses-text p {
-            line-height: 1.5;
-            font-size: 1rem;
-            color: #333;
-        }
-        .it-courses-text ul {
-            margin-top: 1.5rem;
-            list-style-type: none;
-            padding-left: 0;
-            color: #444;
-        }
-        .it-courses-text ul li {
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-        }
-    </style>
-</head>
-<body>
-  <div class='business'>
-    <h1>Online Teaching Courses and Certification</h1>
-      <div class="business">
-          <p> 
-            Our free online teaching and education courses will give you the means to inspire the next generation. Education is the key to unlocking potential for a better future. With our classes, you can learn about educational psychology, which is key for improving teaching methods and fulfilling instructional roles. We also offer courses that focus on how to work with students with special needs as well as the different learning processes and teaching styles for teachers and trainers.If teaching and education is your calling, our free courses are ideal because they are self-paced and don’t require any previous experience or knowledge. If you are already a qualified teacher, you can take courses to help prevent bullying, work better with diverse communities or manage pupil-parent separation at school. If you want to get into another field in education, try a free course in teaching physical education or how to train other educators. Working in education requires lifelong education itself as you keep up to date with new methodologies and take on unforeseen challenges like teaching remotely. Taking a free course may help you specialize or move to a different school district. Start your training and learn how to connect with students through effective communication and teaching techniques, today.
-          </p>  
+{% extends 'base.html' %}
+{% load static %}
 
-    </div>
+{% block title %}Teaching &amp; Mentoring | LearnMore Technologies Portal{% endblock %}
 
-      <!-- Explore Top Subjects Section -->
-        <div class="explore-section">
-            <h2>Explore Top <span style="color: #B45309;">Subjects</span></h2>
-            <div class="subjects-grid">
-                <div class="subject-box"> Health And Sefty</div>
-                <div class="subject-box">Marketing</div>
-                 <div class="subject-box">leadership Skills </div>
-                <div class="subject-box">Business Management</div>
-                <div class="subject-box">slaes</div>
-                <div class="subject-box">Finanace</div>
-                <div class="subject-box">Accounting</div>
-                <div class="subject-box">Business Development</div>
-                <div class="subject-box">Risk management</div>
-                <div class="subject-box">Digital Marketing</div>
-                
+{% block content %}
+<div class="stagger-sections">
+    <div class="hero-premium" style="margin-bottom: 1.75rem;">
+        <div class="hero-float-orb hero-float-orb-1" aria-hidden="true"></div>
+        <div class="hero-float-orb hero-float-orb-2" aria-hidden="true"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div style="flex: 1; min-width: 280px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <span class="badge-status badge-success" style="font-size: 0.76rem; padding: 5px 12px;">
+                        <i class="fa-solid fa-chalkboard-user"></i> LMT Trainer Track
+                    </span>
+                    <span class="badge-status badge-info" style="font-size: 0.76rem; padding: 5px 12px;">
+                        Trainer Engagement
+                    </span>
+                </div>
+
+                <h1 class="hero-gradient-title hero-word-reveal" style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.18;">
+                    Teaching, Coaching &amp; Technical Mentoring
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1.25rem; max-width: 620px; line-height: 1.6;">
+                    Equip instructors and mentors with effective curriculum delivery, learner engagement strategies, remote classroom facilitation, and structured interview coaching methods.
+                </p>
+
+                <div class="hero-cta-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{% url 'home' %}" class="btn-lmt btn-secondary-glass btn-magnetic">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Home
+                    </a>
+                    <a href="{% url 'placements' %}" class="btn-lmt btn-emerald btn-magnetic">
+                        <i class="fa-solid fa-briefcase"></i> Placement Directory
+                    </a>
+                </div>
             </div>
         </div>
-  </div>
-</body>
-</html>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <a href="{% url 'it_courses' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-laptop-code" style="color: #E11D48;"></i> IT &amp; Software</a>
+        <a href="{% url 'business' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chart-line" style="color: #D97706;"></i> Business Skills</a>
+        <a href="{% url 'management' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-people-group" style="color: #7C3AED;"></i> Management</a>
+        <a href="{% url 'teaching' %}" class="btn-lmt btn-emerald" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chalkboard-user"></i> Teaching &amp; Mentoring</a>
+        <a href="{% url 'personal' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-compass" style="color: #2563EB;"></i> Career &amp; Soft Skills</a>
+    </div>
+
+    <div class="grid-cards stagger-grid" style="margin-bottom: 1.85rem;">
+        <div class="feature-card op-card-mint tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #D1FAE5; color: #059669;"><i class="fa-solid fa-book-open-reader"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Curriculum &amp; Instructional Design</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Lesson planning, practical lab walkthroughs, cohort pacing, and skill assessments.
+                </p>
+            </div>
+        </div>
+        <div class="feature-card op-card-orchid tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #EDE9FE; color: #6D28D9;"><i class="fa-solid fa-comments"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Classroom &amp; Remote Facilitation</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Interactive Q&amp;A techniques, hybrid teaching best practices, and diverse learner support.
+                </p>
+            </div>
+        </div>
+        <div class="feature-card op-card-rose tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #FFE4E6; color: #BE123C;"><i class="fa-solid fa-user-graduate"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Mock Interviews &amp; Placement Prep</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Technical mock evaluations, structured candidate feedback, and career readiness coaching.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel reveal-on-scroll" style="padding: 1.65rem 1.85rem;">
+        <h2 style="font-size: 1.18rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem;">
+            Explore Top Teaching &amp; Mentoring Subjects
+        </h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Instructional Design</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Educational Psychology</span>
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Technical Mentoring</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Classroom Management</span>
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Remote Teaching</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Train the Trainer</span>
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Mock Interview Coaching</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Student Assessment</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

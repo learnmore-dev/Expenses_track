@@ -1,0 +1,56 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}Internship Certificates | DocGen Studio{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>Internship Certificates</h1>
+        <p style="color: var(--text-secondary);">Manage and generate internship completion certificates for interns.</p>
+    </div>
+    <a href="{% url 'internship_create' %}" class="btn btn-primary" style="background-color: #4f46e5;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Generate Internship Certificate
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Intern Name</th>
+                    <th>Company</th>
+                    <th>Domain</th>
+                    <th>Duration</th>
+                    <th>Date Issued</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for internship in internships %}
+                    <tr>
+                        <td><strong>{{ internship.intern_name }}</strong></td>
+                        <td>{{ internship.company.short_name }}</td>
+                        <td>{{ internship.domain }}</td>
+                        <td>{{ internship.start_date|date:"d-m-Y" }} to {{ internship.end_date|date:"d-m-Y" }}</td>
+                        <td>{{ internship.issue_date|date:"M Y" }}</td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{% url 'internship_detail' internship.pk %}" class="btn btn-sm btn-secondary">View / Print</a>
+                                <a href="{% url 'internship_delete' internship.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                            No internship certificates generated yet. Click "Generate Internship Certificate" to start.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/docgen.css' %}?v=20261205-1">
+{% endblock %}
+
+{% block content %}
+<div class="docgen-subnav">
+    <div class="docgen-subnav-brand">
+        <span style="width: 32px; height: 32px; border-radius: 9px; background: #EDE9FE; color: #6D28D9; display: inline-flex; align-items: center; justify-content: center;">
+            <i class="fa-solid fa-file-signature"></i>
+        </span>
+        <span>LMT Document Studio</span>
+    </div>
+    <nav class="docgen-subnav-links" aria-label="Document Studio Navigation">
+        <a href="{% url 'docgen_dashboard' %}" class="docgen-subnav-link {% if request.resolver_match.url_name == 'docgen_dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-table-cells-large"></i> Overview
+        </a>
+        <a href="{% url 'offer_letter_list' %}" class="docgen-subnav-link {% if 'offer-letter' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-file-contract"></i> Offer Letters
+        </a>
+        <a href="{% url 'internship_list' %}" class="docgen-subnav-link {% if 'internship' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-award"></i> Internships
+        </a>
+        <a href="{% url 'payslip_list' %}" class="docgen-subnav-link {% if 'payslip' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-money-check-dollar"></i> Payslips
+        </a>
+        <a href="{% url 'employee_list' %}" class="docgen-subnav-link {% if 'docgen/employees' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-id-badge"></i> Staff Directory
+        </a>
+        <a href="{% url 'company_list' %}" class="docgen-subnav-link {% if 'docgen/companies' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-building"></i> Entities
+        </a>
+    </nav>
+</div>
+
+<div class="docgen-studio">
+    {% block docgen_content %}{% endblock %}
+</div>
+{% endblock %}

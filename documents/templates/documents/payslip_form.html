@@ -1,0 +1,201 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}Generate Payslip | DocGen Studio{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>Generate Payslip</h1>
+        <p style="color: var(--text-secondary);">Fill in salary details or use the Quick Calculator helper below to autofill.</p>
+    </div>
+    <a href="{% url 'payslip_list' %}" class="btn btn-secondary">Back to List</a>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto 2rem auto; border-color: var(--primary);">
+    <h3 style="color: var(--primary); font-size: 1rem; text-transform: uppercase; margin-bottom: 0.75rem;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 0.25rem;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+        Salary Calculator Helper
+    </h3>
+    <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+        <div class="form-group" style="flex: 1; min-width: 200px;">
+            <label for="helper-net-pay">Enter Target Net Pay (₹)</label>
+            <input type="number" id="helper-net-pay" class="form-input" placeholder="e.g. 35000" style="border-color: rgba(99, 102, 241, 0.4);">
+        </div>
+        <button type="button" id="btn-autofill" class="btn btn-primary" style="background-color: var(--primary); height: 42px;">
+            Calculate & Autofill
+        </button>
+    </div>
+    <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
+        This helper assumes: Professional Tax = ₹200, HRA = 40% of Basic, Gross = Basic + HRA.
+    </p>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="post" id="payslip-form">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.company.id_for_label }}">Select Company</label>
+                {{ form.company }}
+                {{ form.company.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.employee.id_for_label }}">Select Employee</label>
+                {{ form.employee }}
+                {{ form.employee.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.pay_period_month.id_for_label }}">Pay Month</label>
+                {{ form.pay_period_month }}
+                {{ form.pay_period_month.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.pay_period_year.id_for_label }}">Pay Year</label>
+                {{ form.pay_period_year }}
+                {{ form.pay_period_year.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.pay_date.id_for_label }}">Pay Date</label>
+                {{ form.pay_date }}
+                {{ form.pay_date.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.paid_days.id_for_label }}">Paid Days</label>
+                {{ form.paid_days }}
+                {{ form.paid_days.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.lop_days.id_for_label }}">LOP Days (Loss of Pay)</label>
+                {{ form.lop_days }}
+                {{ form.lop_days.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.professional_tax.id_for_label }}">Professional Tax Deduction (₹)</label>
+                {{ form.professional_tax }}
+                {{ form.professional_tax.errors }}
+            </div>
+            
+            <div class="form-grid-full" style="border-top: 1px solid var(--border-color); margin: 1rem 0; padding-top: 1.5rem;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Salary Earnings</h3>
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.basic_salary.id_for_label }}">Basic Salary (₹)</label>
+                {{ form.basic_salary }}
+                {{ form.basic_salary.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.hra.id_for_label }}">House Rent Allowance (HRA) (₹)</label>
+                {{ form.hra }}
+                {{ form.hra.errors }}
+            </div>
+            
+            <div class="form-grid-full" style="border-top: 1px solid var(--border-color); margin: 1rem 0; padding-top: 1.5rem;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Year-To-Date (YTD) Summary</h3>
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.ytd_basic.id_for_label }}">YTD Basic Salary (₹)</label>
+                {{ form.ytd_basic }}
+                {{ form.ytd_basic.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.ytd_hra.id_for_label }}">YTD HRA (₹)</label>
+                {{ form.ytd_hra }}
+                {{ form.ytd_hra.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.ytd_pt.id_for_label }}">YTD Professional Tax (₹)</label>
+                {{ form.ytd_pt }}
+                {{ form.ytd_pt.errors }}
+            </div>
+            
+            <!-- Real-time calculation feedback box -->
+            <div class="form-grid-full" style="background-color: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 1.25rem; border-radius: 8px; margin-top: 1rem;">
+                <h4 style="margin-top: 0; color: var(--success); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;">Net Salary Summary</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Gross Earnings</div>
+                        <div id="calc-gross" style="font-weight: 600; font-size: 1.1rem; color: var(--text-primary);">₹0.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Total Deductions</div>
+                        <div id="calc-deductions" style="font-weight: 600; font-size: 1.1rem; color: var(--text-primary);">₹200.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Net Payable</div>
+                        <div id="calc-net" style="font-weight: 700; font-size: 1.2rem; color: var(--success);">₹0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{% url 'payslip_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary" style="background-color: #10b981;">{{ action }} Payslip</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const basicInput = document.getElementById('id_basic_salary');
+        const hraInput = document.getElementById('id_hra');
+        const ptInput = document.getElementById('id_professional_tax');
+        
+        const calcGross = document.getElementById('calc-gross');
+        const calcDeductions = document.getElementById('calc-deductions');
+        const calcNet = document.getElementById('calc-net');
+        
+        const helperNetPay = document.getElementById('helper-net-pay');
+        const btnAutofill = document.getElementById('btn-autofill');
+        
+        function updateBreakdown() {
+            const basic = parseFloat(basicInput.value) || 0;
+            const hra = parseFloat(hraInput.value) || 0;
+            const pt = parseFloat(ptInput.value) || 0;
+            
+            const gross = basic + hra;
+            const net = gross - pt;
+            
+            calcGross.textContent = '₹' + gross.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            calcDeductions.textContent = '₹' + pt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            calcNet.textContent = '₹' + net.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        // Helper calculation
+        btnAutofill.addEventListener('click', function() {
+            const targetNet = parseFloat(helperNetPay.value);
+            if (isNaN(targetNet) || targetNet <= 0) {
+                alert("Please enter a valid target Net Pay.");
+                return;
+            }
+            
+            // PT is 200
+            const pt = 200;
+            const gross = targetNet + pt;
+            
+            // Gross = Basic * 1.4
+            const basic = Math.round(gross / 1.4);
+            const hra = gross - basic;
+            
+            // Set inputs
+            basicInput.value = basic;
+            hraInput.value = hra;
+            ptInput.value = pt;
+            
+            updateBreakdown();
+        });
+        
+        // Listeners
+        basicInput.addEventListener('input', updateBreakdown);
+        hraInput.addEventListener('input', updateBreakdown);
+        ptInput.addEventListener('input', updateBreakdown);
+        
+        // Initial run
+        updateBreakdown();
+    });
+</script>
+{% endblock %}

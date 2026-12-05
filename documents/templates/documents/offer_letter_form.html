@@ -1,0 +1,128 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}{{ action }} Offer Letter | DocGen Studio{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>{{ action }} Offer Letter</h1>
+        <p style="color: var(--text-secondary);">Fill in employee salary details to generate the official employment offer letter.</p>
+    </div>
+    <a href="{% url 'offer_letter_list' %}" class="btn btn-secondary">Back to List</a>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="post" id="offer-form">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.company.id_for_label }}">Select Company</label>
+                {{ form.company }}
+                {{ form.company.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.employee.id_for_label }}">Select Employee</label>
+                {{ form.employee }}
+                {{ form.employee.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.letter_date.id_for_label }}">Letter Date</label>
+                {{ form.letter_date }}
+                {{ form.letter_date.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.start_date.id_for_label }}">Employment Start Date</label>
+                {{ form.start_date }}
+                {{ form.start_date.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.monthly_basic.id_for_label }}">Monthly Basic Salary (₹)</label>
+                {{ form.monthly_basic }}
+                {{ form.monthly_basic.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.monthly_pt.id_for_label }}">Monthly Professional Tax (₹)</label>
+                {{ form.monthly_pt }}
+                {{ form.monthly_pt.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.probation_months.id_for_label }}">Probation Period (Months)</label>
+                {{ form.probation_months }}
+                {{ form.probation_months.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.service_agreement_months.id_for_label }}">Service Agreement / Bond (Months)</label>
+                {{ form.service_agreement_months }}
+                {{ form.service_agreement_months.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.training_reimbursement_months.id_for_label }}">Training Period for Reimbursement (Months)</label>
+                {{ form.training_reimbursement_months }}
+                {{ form.training_reimbursement_months.errors }}
+            </div>
+            
+            <!-- Real-time calculation feedback box -->
+            <div class="form-grid-full" style="background-color: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.2); padding: 1.25rem; border-radius: 8px; margin-top: 1rem;">
+                <h4 style="margin-top: 0; color: var(--primary); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;">Estimated CTC Breakdown</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Monthly Basic</div>
+                        <div id="calc-monthly-basic" style="font-weight: 600; font-size: 1.1rem; color: var(--text-primary);">₹0.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Monthly PT</div>
+                        <div id="calc-monthly-pt" style="font-weight: 600; font-size: 1.1rem; color: var(--text-primary);">₹200.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Monthly CTC</div>
+                        <div id="calc-monthly-ctc" style="font-weight: 600; font-size: 1.1rem; color: var(--primary);">₹0.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Annual CTC</div>
+                        <div id="calc-annual-ctc" style="font-weight: 700; font-size: 1.2rem; color: var(--success);">₹0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{% url 'offer_letter_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ action }} Offer Letter</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const basicInput = document.querySelector('[name="monthly_basic"]');
+        const ptInput = document.querySelector('[name="monthly_pt"]');
+        
+        const calcBasic = document.getElementById('calc-monthly-basic');
+        const calcPT = document.getElementById('calc-monthly-pt');
+        const calcMonthlyCtc = document.getElementById('calc-monthly-ctc');
+        const calcAnnualCtc = document.getElementById('calc-annual-ctc');
+        
+        function updateBreakdown() {
+            const basic = parseFloat(basicInput.value) || 0;
+            const pt = parseFloat(ptInput.value) || 0;
+            
+            const monthlyCtc = basic + pt;
+            const annualCtc = monthlyCtc * 12;
+            
+            calcBasic.textContent = '₹' + basic.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            calcPT.textContent = '₹' + pt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            calcMonthlyCtc.textContent = '₹' + monthlyCtc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            calcAnnualCtc.textContent = '₹' + annualCtc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        // Listeners
+        basicInput.addEventListener('input', updateBreakdown);
+        ptInput.addEventListener('input', updateBreakdown);
+        
+        // Initial run
+        updateBreakdown();
+    });
+</script>
+{% endblock %}

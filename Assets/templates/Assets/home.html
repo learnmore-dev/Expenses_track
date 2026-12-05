@@ -41,6 +41,9 @@
                 <a href="{% url 'registered_assets' %}" class="btn-lmt btn-magnetic" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; border-radius: 9999px; padding: 0.62rem 1.35rem; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);">
                     <i class="fa-solid fa-boxes-stacked"></i> Asset Inventory
                 </a>
+                <a href="{% url 'docgen_dashboard' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
+                    <i class="fa-solid fa-file-signature" style="color: #6D28D9;"></i> Document Studio
+                </a>
                 {% if request.session.is_faculty %}
                     <a href="{% url 'admin_dashboard' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
                         <i class="fa-solid fa-gauge-high" style="color: #7C3AED;"></i> Admin Dashboard

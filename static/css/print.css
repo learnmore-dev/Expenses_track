@@ -1,0 +1,354 @@
+/* Print-specific Stylesheet */
+
+@media print {
+    /* Hide all UI elements */
+    header, footer, .preview-actions, .btn, .messages, .no-print {
+        display: none !important;
+    }
+    
+    html, body {
+        height: 100% !important;
+    }
+
+    body {
+        background-color: white !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 11pt !important;
+        line-height: 1.5 !important;
+    }
+    
+    .preview-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .paper-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100% !important;
+        background: transparent !important;
+        color: #000000 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        position: relative !important;
+        box-sizing: border-box !important;
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+    }
+    
+    /* PDF Color Rendering */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    
+    @page {
+        size: A4;
+        margin: 0 !important;
+    }
+    
+    /* Avoid breaking pages inside sections */
+    p, blockquote, table, tr, pre {
+        page-break-inside: avoid;
+    }
+    
+    /* Forces footer info to stick at bottom if needed */
+    .print-footer {
+        position: running(footer);
+    }
+}
+
+/* Screen Preview Styling (when not printing) */
+.paper-sheet {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 11.5pt;
+    line-height: 1.6;
+    color: #1f2937;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Document typography */
+.doc-header {
+    text-align: center;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.doc-company-name {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 16pt;
+    font-weight: bold;
+    color: #000000;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+}
+
+.doc-company-details {
+    font-size: 8.5pt;
+    color: #4b5563;
+    line-height: 1.3;
+}
+
+.doc-title {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 14pt;
+    font-weight: bold;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: underline;
+    margin: 1.5rem 0;
+    color: #111827;
+}
+
+.doc-body {
+    text-align: justify;
+    margin-bottom: 2rem;
+}
+
+.doc-section-title {
+    font-weight: bold;
+    text-decoration: underline;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: #111827;
+    font-size: 12pt;
+}
+
+.doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+}
+
+.doc-table th, .doc-table td {
+    border: 1px solid #9ca3af;
+    padding: 0.5rem 0.75rem;
+    font-size: 10.5pt;
+    color: #111827;
+}
+
+.doc-table th {
+    background-color: #f3f4f6;
+    font-weight: bold;
+    text-align: left;
+}
+
+.doc-sign-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3rem;
+    page-break-inside: avoid;
+}
+
+.doc-signature {
+    width: 250px;
+    position: relative;
+}
+
+.signature-line {
+    border-top: 1px solid #4b5563;
+    margin-top: 3.5rem;
+    padding-top: 0.25rem;
+    font-size: 10pt;
+    color: #374151;
+}
+
+.signature-pic {
+    height: 75px;
+    width: auto;
+    position: absolute;
+    bottom: 25px;
+    left: 20px;
+    mix-blend-mode: multiply;
+    filter: contrast(180%) brightness(140%);
+    z-index: 10;
+    pointer-events: none;
+}
+
+.signature-font {
+    font-family: 'Brush Script MT', cursive, Georgia, serif;
+    font-size: 24pt;
+    color: #1e3a8a;
+    line-height: 1;
+    position: absolute;
+    bottom: 35px;
+    left: 20px;
+    transform: rotate(-4deg);
+    display: inline-block;
+    z-index: 10;
+}
+
+/* Page footer text */
+.doc-footer-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid #000000;
+    padding-top: 0.5rem;
+    font-size: 8pt;
+    color: #000000;
+    font-family: 'Times New Roman', Times, serif;
+    margin-top: auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.doc-footer-left {
+    text-align: left;
+    text-transform: uppercase;
+    font-weight: bold;
+    line-height: 1.3;
+}
+
+.doc-footer-cin {
+    font-size: 7.5pt;
+    font-weight: normal;
+    text-transform: none;
+}
+
+.doc-footer-right {
+    text-align: right;
+    max-width: 60%;
+    line-height: 1.3;
+}
+
+/* Internship Certificate Specific Layout */
+.cert-container {
+    border: 10px double #000000;
+    padding: 2rem;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.cert-logo {
+    text-align: left;
+    margin-bottom: 1rem;
+}
+
+.cert-title {
+    font-size: 22pt;
+    font-weight: bold;
+    text-align: center;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+    font-family: Georgia, serif;
+    text-decoration: underline;
+}
+
+.cert-subtitle {
+    font-size: 14pt;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #4b5563;
+    letter-spacing: 1px;
+}
+
+.cert-body {
+    font-size: 12pt;
+    line-height: 1.8;
+    text-align: justify;
+    margin-bottom: 3rem;
+    color: #374151;
+}
+
+.cert-sign-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 4rem;
+}
+
+/* Payslip Specific Layout */
+.payslip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+
+.payslip-title-block {
+    text-align: right;
+}
+
+.payslip-period {
+    font-size: 11pt;
+    font-weight: bold;
+    color: #1f2937;
+}
+
+.payslip-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.payslip-box {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    background-color: #fafafa;
+}
+
+.payslip-box-title {
+    font-size: 9pt;
+    text-transform: uppercase;
+    color: #6b7280;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.payslip-summary-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem 1rem;
+    font-size: 9.5pt;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+}
+
+.summary-label {
+    color: #4b5563;
+}
+
+.summary-val {
+    font-weight: 500;
+    color: #111827;
+}
+
+.net-pay-callout {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+}
+
+.net-pay-amount {
+    font-size: 18pt;
+    font-weight: bold;
+    color: #065f46;
+}
+
+.net-pay-label {
+    font-size: 8pt;
+    color: #047857;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}

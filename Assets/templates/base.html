@@ -12,7 +12,7 @@
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Theme CSS -->
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=20261128-13">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=20261205-2">
     <script src="{% static 'js/lmt_motion.js' %}?v=20261128-13" defer></script>
     {% block extra_css %}{% endblock %}
 </head>
@@ -73,6 +73,23 @@
                         <i class="fa-solid fa-headset sb-icon-calls"></i>
                         <span>Call Recordings</span>
                     </a>
+
+                    <!-- Document Studio Submenu -->
+                    <div class="lmt-sidebar-group {% if '/docgen/' in request.path %}open{% endif %}">
+                        <button type="button" data-tooltip="Document Studio" class="lmt-sidebar-link {% if '/docgen/' in request.path %}active{% endif %}" onclick="toggleSidebarGroup(this)">
+                            <i class="fa-solid fa-file-signature" style="color: #6D28D9;"></i>
+                            <span>Document Studio</span>
+                            <i class="fa-solid fa-chevron-down lmt-chevron"></i>
+                        </button>
+                        <div class="lmt-sidebar-submenu">
+                            <a href="{% url 'docgen_dashboard' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-table-cells-large"></i> Studio Overview</a>
+                            <a href="{% url 'offer_letter_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-file-contract"></i> Offer Letters</a>
+                            <a href="{% url 'internship_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-award"></i> Internship Certs</a>
+                            <a href="{% url 'payslip_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-money-check-dollar"></i> Payslips</a>
+                            <a href="{% url 'employee_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-id-badge"></i> Staff Directory</a>
+                            <a href="{% url 'company_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-building"></i> Entities</a>
+                        </div>
+                    </div>
 
                     <!-- Portals Submenu -->
                     <div class="lmt-sidebar-label">Resources & Portals</div>

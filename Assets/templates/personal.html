@@ -1,1 +1,60 @@
-<h1> gello word </h1>
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Career &amp; Soft Skills | LearnMore Technologies Portal{% endblock %}
+
+{% block content %}
+<div class="stagger-sections">
+    <div class="hero-premium" style="margin-bottom: 1.75rem;">
+        <div class="hero-float-orb hero-float-orb-1" aria-hidden="true"></div>
+        <div class="hero-float-orb hero-float-orb-2" aria-hidden="true"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div style="flex: 1; min-width: 280px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <span class="badge-status badge-info" style="font-size: 0.76rem; padding: 5px 12px;">
+                        <i class="fa-solid fa-compass"></i> LMT Personal Development
+                    </span>
+                </div>
+
+                <h1 class="hero-gradient-title hero-word-reveal" style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.18;">
+                    Career Readiness &amp; Communication Skills
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1.25rem; max-width: 620px; line-height: 1.6;">
+                    Sharpen workplace communication, resume presentation, time management, and interview confidence for smooth placement transitions.
+                </p>
+
+                <div class="hero-cta-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{% url 'home' %}" class="btn-lmt btn-secondary-glass btn-magnetic">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Home
+                    </a>
+                    <a href="{% url 'placements' %}" class="btn-lmt btn-wine btn-magnetic">
+                        <i class="fa-solid fa-briefcase"></i> Placement Directory
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <a href="{% url 'it_courses' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-laptop-code" style="color: #E11D48;"></i> IT &amp; Software</a>
+        <a href="{% url 'business' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chart-line" style="color: #D97706;"></i> Business Skills</a>
+        <a href="{% url 'management' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-people-group" style="color: #7C3AED;"></i> Management</a>
+        <a href="{% url 'teaching' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chalkboard-user" style="color: #059669;"></i> Teaching &amp; Mentoring</a>
+        <a href="{% url 'personal' %}" class="btn-lmt btn-plum" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-compass"></i> Career &amp; Soft Skills</a>
+    </div>
+
+    <div class="glass-panel reveal-on-scroll" style="padding: 1.65rem 1.85rem;">
+        <h2 style="font-size: 1.18rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem;">
+            Explore Career &amp; Soft Skill Focus Areas
+        </h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Interview Communication</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Resume &amp; Portfolio Review</span>
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Team Collaboration</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Time &amp; Goal Management</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Presentation Skills</span>
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Critical Thinking</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

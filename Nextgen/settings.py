@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'Assets',   # your app
+    'documents.apps.DocumentsConfig',
 ]
 
 MIDDLEWARE = [

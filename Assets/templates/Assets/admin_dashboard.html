@@ -460,6 +460,27 @@
             <a href="{% url 'manage_roles' %}" class="btn-lmt btn-plum btn-magnetic" style="padding: 0.55rem 0.9rem;">Roles</a>
         </div>
     </div>
+
+    <!-- Document Studio (Offer Letters, Internships & Payslips) -->
+    <div class="feature-card tilt-card-3d op-card-orchid" style="border-top: 4px solid #6D28D9;">
+        <div class="card-spotlight" aria-hidden="true"></div>
+        <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                <div class="card-icon" style="margin-bottom: 0; background: #EDE9FE; color: #6D28D9;">
+                    <i class="fa-solid fa-file-signature"></i>
+                </div>
+                <span class="badge-status badge-info">DocGen Studio</span>
+            </div>
+            <h3 style="font-size: 1.12rem; margin-bottom: 0.4rem; color: var(--text-primary);">Offer Letters, Certs &amp; Payslips</h3>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1.25rem;">
+                Generate employment offer letters, internship certificates, monthly salary payslips, and manage issuing entities.
+            </p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <a href="{% url 'docgen_dashboard' %}" class="btn-lmt btn-plum btn-magnetic" style="flex: 1;">Open Studio</a>
+            <a href="{% url 'offer_letter_create' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="padding: 0.55rem 0.9rem;">+ Offer</a>
+        </div>
+    </div>
 </div>
 </section>
 

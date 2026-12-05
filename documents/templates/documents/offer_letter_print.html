@@ -1,0 +1,507 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offer Letter - {{ offer.employee.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/print.css' %}">
+    <script src="{% static 'js/html2pdf.bundle.min.js' %}"></script>
+    <style>
+        /* Screen background styling for print view */
+        body {
+            background-color: #1e1e24;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 2rem;
+            margin: 0;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        .page-break {
+            page-break-after: always;
+            height: 0;
+            margin: 0;
+            border: 0;
+        }
+
+        .paper-sheet {
+            margin-bottom: 2rem;
+            position: relative;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .action-bar {
+            width: 210mm;
+            background: #111827;
+            border: 1px solid #374151;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .btn-action {
+            padding: 0.5rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .btn-print { background-color: #6366f1; color: white; }
+        .btn-print:hover { background-color: #4f46e5; }
+        .btn-print-native { background-color: #10b981; color: white; }
+        .btn-print-native:hover { background-color: #059669; }
+
+        .page-border {
+            border: 1px solid #111827;
+            padding: 10mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-grow: 1;
+            box-sizing: border-box;
+        }
+        .btn-back { background-color: transparent; border-color: #4b5563; color: #d1d5db; }
+        .btn-back:hover { background-color: rgba(255,255,255,0.05); }
+
+        /* Typography & layout matching the image */
+        .line-divider {
+            border-top: 1.5px solid #000;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 13pt;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            text-transform: capitalize;
+        }
+        .text-justify {
+            text-align: justify;
+            text-justify: inter-word;
+            margin-bottom: 1rem;
+            font-size: 11pt;
+            line-height: 1.5;
+        }
+        .list-terms {
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+            font-size: 11pt;
+            line-height: 1.5;
+        }
+        .list-terms li {
+            margin-bottom: 0.75rem;
+            text-align: justify;
+        }
+
+        /* Screen only display rules */
+        @media print {
+            body {
+                display: block !important;
+                background-color: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .action-bar {
+                display: none !important;
+            }
+            .paper-sheet {
+                display: block !important;
+                box-shadow: none !important;
+                margin-bottom: 0 !important;
+                width: 100% !important;
+                min-height: auto !important;
+                background: transparent !important;
+            }
+            .page-break {
+                page-break-after: always !important;
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Action bar (visible only on screen) -->
+    <div class="action-bar no-print">
+        <div>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 600;">Offer Letter Preview</h3>
+            <p style="margin: 0; font-size: 0.8rem; color: #9ca3af;">Click print to save as PDF or print directly</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'offer_letter_list' %}" class="btn-action btn-back">Back to List</a>
+            <button onclick="window.print()" class="btn-action btn-print-native">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Print
+            </button>
+            <button onclick="downloadPDF()" class="btn-action btn-print">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Container for downloading all sheets as a single multi-page PDF -->
+    <div id="download-content">
+
+    <!-- PAGE 1 -->
+    <div class="paper-sheet">
+        <div class="page-border">
+        <!-- Letterhead Header -->
+        <div class="doc-header">
+            <div class="doc-company-name">{{ offer.company.name }}</div>
+            <div class="doc-company-details">
+                CIN: {{ offer.company.cin }}
+            </div>
+            <div class="line-divider"></div>
+        </div>
+
+        <div class="section-title" style="text-align: center; text-decoration: none; font-size: 14pt; margin-bottom: 2rem;">Employment Offer</div>
+
+        <div class="text-justify">
+            <strong>{{ offer.company.name }}</strong> (hereinafter referred to as the "Company") is pleased to present this offer of employment to <strong>{{ offer.employee.name }}</strong> to join us in the position of <strong>{{ offer.employee.designation }}</strong> (Role: {{ offer.employee.designation }} ) with a start date of <strong>{{ offer.start_date|date:"d-m-Y" }}</strong>. If the employee accepts this offer, this letter will serve to confirm the employee understands the terms and conditions of the employment.
+        </div>
+
+        <div class="section-title">Compensation</div>
+        <div class="text-justify">
+            The employee will be compensated Rs. <strong>{{ annual_ctc_formatted }}</strong> per annum (Rupees <strong>{{ ctc_words }} Only</strong>) in accordance with the Company's normal payroll procedures. The employee will be considered a full-time employee during the entire period of employment with the company. The compensation structure is enclosed herewith as Annexure 1. Pay period is as per the company policy. If the normally scheduled payday falls on a weekend or holiday, compensation will be paid on the regularly scheduled workday immediately following that date.
+        </div>
+        <div class="text-justify">
+            A performance-based annual bonus will be awarded on management's discretion and will be based on employee and company annual performance (Applicable only if performance bonus component is mentioned in the compensation annexure attached to this offer letter).
+        </div>
+
+        <div class="section-title">Work Location</div>
+        <div class="text-justify">
+            The work location will be at Bangalore, India.
+        </div>
+
+        <div class="section-title">Policies and Benefits</div>
+        <div class="text-justify">
+            <strong>As an employee of {{ offer.company.name }}.</strong><br>
+            The employee is entitled to the following benefits:<br>
+            20(5 Optional ,5 Mandatory) vacation days – 1 vacation days per complete month worked during the period of employment, as per the Company's vacation policy. The days that the employee wants to take off for vacation must be cleared by the employer at least 15 days prior to the commencement of the vacation.
+        </div>
+        <div class="text-justify">
+            {{ offer.company.name }} follows 6 day's work week and adheres to all Major National and State holidays.
+        </div>
+
+        <!-- Dynamic Page Footer -->
+        <!-- Footer company name and CIN on left, address and contact details on right -->
+        <div class="doc-footer-container">
+            <div class="doc-footer-left">
+                {{ offer.company.name }}<br>
+                <span class="doc-footer-cin">CIN: {{ offer.company.cin }}</span>
+            </div>
+            <div class="doc-footer-right">
+                <strong>Address:</strong> {{ offer.company.address }}<br>
+                {% if offer.company.phone %}Contact: {{ offer.company.phone }} | {% endif %}Email: {{ offer.company.email }}
+            </div>
+        </div>
+        </div> <!-- Close page-border -->
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- PAGE 2 -->
+    <div class="paper-sheet">
+        <div class="page-border">
+        <div class="doc-header">
+            <div class="doc-company-name">{{ offer.company.name }}</div>
+            <div class="line-divider"></div>
+        </div>
+
+        <div class="section-title" style="margin-top: 0;">Terms & Conditions</div>
+        <ul class="list-terms">
+            <li>This is a full-time job and employee will not, at any time, engage in any paid occupation or business outside the company without obtaining prior consent of the Director – India Operations.</li>
+            <li>Your probation period will be for period of <strong>{{ offer.probation_months }} months</strong>, or such longer period as may be extended by the Company in its sole discretion, based on your conduct and performance. You will be duly notified of any such extension. In the absence of such notification from the Company within 30 days from the end of such 2 months period, you will be deemed to be confirmed.</li>
+            <li>On your joining you will be handed over a copy of the Company's Code of Conduct ("Code") and you will be required to sign your acceptance of the same.</li>
+            <li>In case any information or details provided by you is found to be untrue or incorrect, or in the event the background check not being positive to the Company's satisfaction, or in the event that your actions result in a violation of the Code (defined below), this letter (along with any supplemental letters or documents in relation thereto) and or your services (as applicable) will be liable to termination with immediate effect (without any notice or payment in lieu thereof).</li>
+            <li>You may terminate this appointment by giving one months' notice during the probation period; or two months' notice being confirmed employee.</li>
+            <li>Upon the termination of your employment with the Company, or at the request of the Company anytime prior to termination, you shall return to the Company, or destroy, as may be directed by the Company, all Company property, and documents, including notes, memoranda, correspondence and other documents containing any Confidential Information, Inventions (as defined below) and intellectual property rights, on whatever media and wherever located. You shall not retain copies of any Confidential Information, Inventions or other material without the Company's prior written consent.</li>
+            <li>You shall not, at any time after the termination of your employment, present or hold yourself out as being in any way connected with or interested in the Company or in the business of the Company, or directly or indirectly make, publish, or otherwise communicate any derogatory or defamatory statements whether in writing or otherwise concerning the Company or any of its directors, employees, officers, shareholders, agents, consultants or advisors.</li>
+        </ul>
+
+        <!-- Footer company name and CIN on left, address and contact details on right -->
+        <div class="doc-footer-container">
+            <div class="doc-footer-left">
+                {{ offer.company.name }}<br>
+                <span class="doc-footer-cin">CIN: {{ offer.company.cin }}</span>
+            </div>
+            <div class="doc-footer-right">
+                <strong>Address:</strong> {{ offer.company.address }}<br>
+                {% if offer.company.phone %}Contact: {{ offer.company.phone }} | {% endif %}Email: {{ offer.company.email }}
+            </div>
+        </div>
+        </div> <!-- Close page-border -->
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- PAGE 3 -->
+    <div class="paper-sheet">
+        <div class="page-border">
+        <div class="doc-header">
+            <div class="doc-company-name">{{ offer.company.name }}</div>
+            <div class="line-divider"></div>
+        </div>
+
+        <ul class="list-terms" style="margin-top: 0;">
+            <li>The company may terminate employee's employment at any time without any notice or without payment in lieu thereof, if:
+                <ul style="list-style-type: circle; padding-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>employee is guilty of serious misconduct.</li>
+                    <li>employee is in material breach of a provision of this contract, including confidentiality undertakings.</li>
+                    <li>The employee is found to be giving service in personal capacity to any client, company, or individual without any prior written approval of the appropriate authority.</li>
+                    <li>The employee is found guilty of passing sensitive or confidential information to unauthorized personal, other companies, competitors, or poaching.</li>
+                    <li>company in case any criminal offence is filled against him, within 48 hours of so happening.</li>
+                    <li>Any forgery found in the BACKGROUND VERIFICATION final report.</li>
+                </ul>
+            </li>
+            <li>Upon termination of employment with Company for any reason, employee will immediately return to the Company all the material and digital equipment including laptop, hard disks, etc. owned by the Company.</li>
+        </ul>
+
+        <div class="section-title">Service Agreement</div>
+        <div class="text-justify">
+            After confirmation, you agree to serve the company for a minimum period of <strong>{{ offer.service_agreement_months }} (six) months</strong>. In the event you resign or leave the company before completing this period, you shall be liable to reimburse the company an amount equivalent to the salary paid to you during the training period (<strong>{{ offer.training_reimbursement_months }} months</strong>).
+        </div>
+
+        <div class="section-title">Performance & Termination</div>
+        <div class="text-justify">
+            Your performance will be reviewed periodically. If your performance is found unsatisfactory, the company reserves the right to terminate your services at any time, with or without notice, as per company policy.
+        </div>
+
+        <div class="section-title">Privacy</div>
+        <div class="text-justify">
+            Employee is required to observe and uphold all the Company's privacy policies and procedures as implemented or varied from time to time. Collection, storage, access to and dissemination of employee personal information will be in accordance with privacy legislation.
+        </div>
+
+        <!-- Footer company name and CIN on left, address and contact details on right -->
+        <div class="doc-footer-container">
+            <div class="doc-footer-left">
+                {{ offer.company.name }}<br>
+                <span class="doc-footer-cin">CIN: {{ offer.company.cin }}</span>
+            </div>
+            <div class="doc-footer-right">
+                <strong>Address:</strong> {{ offer.company.address }}<br>
+                {% if offer.company.phone %}Contact: {{ offer.company.phone }} | {% endif %}Email: {{ offer.company.email }}
+            </div>
+        </div>
+        </div> <!-- Close page-border -->
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- PAGE 4 -->
+    <div class="paper-sheet">
+        <div class="page-border">
+        <div class="doc-header">
+            <div class="doc-company-name">{{ offer.company.name }}</div>
+            <div class="line-divider"></div>
+        </div>
+
+        <div class="section-title" style="margin-top: 0;">Company Policy</div>
+        <div class="text-justify">
+            Company has in place several company policies and procedures or may amend or introduce any new policy. Employee is required to comply with company policy. A failure to comply with these policies may result in disciplinary action being taken against the employee.
+        </div>
+
+        <div class="section-title">Non-Competition</div>
+        <div class="text-justify">
+            In consideration of the Full time employment by the Company, the employee agrees that he/she will not, directly or indirectly, during his/her period of employment and for a period of twelve (12) months after any closure of project C after releasing from <strong>{{ offer.company.name }}</strong>, engage in or be associated with, on the Employee's own behalf or in the service of another, as an employee, consultant or affiliate any enterprise who have been our client on the present date or during the Employee's employment.
+        </div>
+
+        <div class="section-title">Confidentiality of Information</div>
+        <div class="text-justify">
+            During the employment employee may become aware of information relating to the business of Company, including but not limited to client lists, trade secrets, client details and pricing structures. Confidential information, including client lists, trade secrets, pricing structures and any and all documents created by employee in the course of the employment remain the sole property of Company. Employee shall not, either during or after the employment, without the prior consent of the Company directly or indirectly divulge to any person or use the confidential information for own or another's benefit.
+        </div>
+
+        <div class="section-title">Jurisdiction</div>
+        <div class="text-justify">
+            This contract is made in Bangalore, India.
+        </div>
+
+        <!-- Footer company name and CIN on left, address and contact details on right -->
+        <div class="doc-footer-container">
+            <div class="doc-footer-left">
+                {{ offer.company.name }}<br>
+                <span class="doc-footer-cin">CIN: {{ offer.company.cin }}</span>
+            </div>
+            <div class="doc-footer-right">
+                <strong>Address:</strong> {{ offer.company.address }}<br>
+                {% if offer.company.phone %}Contact: {{ offer.company.phone }} | {% endif %}Email: {{ offer.company.email }}
+            </div>
+        </div>
+        </div> <!-- Close page-border -->
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- PAGE 5 -->
+    <div class="paper-sheet">
+        <div class="page-border">
+        <div class="doc-header">
+            <div class="doc-company-name">{{ offer.company.name }}</div>
+            <div class="line-divider"></div>
+        </div>
+
+        <div class="section-title" style="margin-top: 0;">Welcome and Acceptance</div>
+        <div class="text-justify">
+            To indicate acceptance of this offer, please sign below, and return it. This letter sets forth the terms of the employee's employment with the company and supersedes any prior representations or agreements, whether written or oral. This letter may only be modified by a written agreement signed by the employee and the company.
+        </div>
+        <div class="text-justify">
+            We believe that the employee has a great contribution to make to the company and that the employee will find working with the company a rewarding experience. We look forward to the opportunity of working with the employee and we are confident that the employment with <strong>{{ offer.company.name }}</strong> will prove mutually beneficial.
+        </div>
+
+        <div class="text-justify" style="margin-top: 1.5rem;">
+            Thanking you,<br><br>
+            Yours faithfully,<br>
+            <strong>{{ offer.company.name }}</strong>
+        </div>
+
+        <div class="doc-sign-container">
+            <div class="doc-signature">
+                {% if offer.company.signature_image %}
+                    <img src="{{ offer.company.signature_image.url }}" alt="Signature" class="signature-pic">
+                {% else %}
+                    <span class="signature-font">{{ offer.company.signature_text }}</span>
+                {% endif %}
+                <div class="signature-line">
+                    <strong>{{ offer.company.authorized_signatory }}</strong><br>
+                    {{ offer.company.signatory_title }}
+                </div>
+            </div>
+            
+            <div class="doc-signature" style="text-align: right;">
+                <div class="signature-line" style="text-align: left;">
+                    <strong>Agreed to and accepted by:</strong><br><br>
+                    Employee Name: <strong>{{ offer.employee.name }}</strong><br>
+                    Date:
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer company name and CIN on left, address and contact details on right -->
+        <div class="doc-footer-container">
+            <div class="doc-footer-left">
+                {{ offer.company.name }}<br>
+                <span class="doc-footer-cin">CIN: {{ offer.company.cin }}</span>
+            </div>
+            <div class="doc-footer-right">
+                <strong>Address:</strong> {{ offer.company.address }}<br>
+                {% if offer.company.phone %}Contact: {{ offer.company.phone }} | {% endif %}Email: {{ offer.company.email }}
+            </div>
+        </div>
+        </div> <!-- Close page-border -->
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- ANNEXURE PAGE -->
+    <div class="paper-sheet">
+        <div class="page-border">
+        <div class="doc-header">
+            <div class="doc-company-name">{{ offer.company.name }}</div>
+            <div class="line-divider"></div>
+        </div>
+
+        <div class="section-title" style="margin-top: 0;">Annexure 1</div>
+        <div style="font-size: 11pt; margin-bottom: 1.5rem;">
+            Compensation Structure for <strong>{{ offer.employee.name }}</strong>
+        </div>
+
+        <table class="doc-table">
+            <thead>
+                <tr>
+                    <th>Components</th>
+                    <th>Annual (₹)</th>
+                    <th>Per Month (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Basic Salary</strong></td>
+                    <td>{{ annual_basic_formatted }}</td>
+                    <td>{{ monthly_basic_formatted }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Performance Bonus (Annual Component)</strong></td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td colspan="3" style="background-color: #f9fafb; font-weight: bold;">Deductions</td>
+                </tr>
+                <tr>
+                    <td>Professional Tax</td>
+                    <td>{{ annual_pt_formatted }}</td>
+                    <td>{{ monthly_pt_formatted }}</td>
+                </tr>
+                <tr style="font-weight: bold; background-color: #f3f4f6;">
+                    <td>Cost to Company (CTC) in Rupees</td>
+                    <td>{{ annual_ctc_formatted }}</td>
+                    <td>{{ monthly_ctc_formatted }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="text-justify" style="font-size: 9.5pt; color: #4b5563; line-height: 1.4; margin-top: 2rem;">
+            Profession tax is a state level tax on Professions, Trades, Callings and Employments. Profession Tax of Rs 200 will be deducted per month from the salary(except in the month of February, wherein, Rs 300 will be deducted). Any amount paid as profession tax to the State Government is allowed as deduction under Section 16 of the Income Tax Act, 1961. Performance Bonus is a function of the performance of the individual and the Company, which will be determined as per the company policy. Performance Bonus is an annual component which is payable in the Last quarter of the financial year (March), any employee leaves the organization or serves notice period by or before completing the financial year will not be eligible for any bonus amount. Salary will be paid on monthly basis through credit transfer on or before 10th of each month.
+        </div>
+
+        <!-- Footer company name and CIN on left, address and contact details on right -->
+        <div class="doc-footer-container">
+            <div class="doc-footer-left">
+                {{ offer.company.name }}<br>
+                <span class="doc-footer-cin">CIN: {{ offer.company.cin }}</span>
+            </div>
+            <div class="doc-footer-right">
+                <strong>Address:</strong> {{ offer.company.address }}<br>
+                {% if offer.company.phone %}Contact: {{ offer.company.phone }} | {% endif %}Email: {{ offer.company.email }}
+            </div>
+        </div>
+        </div> <!-- Close page-border -->
+    </div>
+    </div> <!-- Close download-content -->
+
+    <script>
+        function downloadPDF() {
+            const element = document.getElementById('download-content');
+            const opt = {
+                margin:       0,
+                filename:     '{{ offer.employee.name|slugify }}_Offer_Letter.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: 'css' }
+            };
+            
+            html2pdf().from(element).set(opt).toPdf().output('blob').then((blob) => {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = '{{ offer.employee.name|slugify }}_Offer_Letter.pdf';
+                document.body.appendChild(link);
+                link.click();
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(link.href);
+                }, 200);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}{{ action }} Employee | DocGen Studio{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>{{ action }} Employee</h1>
+        <p style="color: var(--text-secondary);">Fill out the details below to register or update an employee profile.</p>
+    </div>
+    <a href="{% url 'employee_list' %}" class="btn btn-secondary">Back to List</a>
+</div>
+
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Employee Name</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.employee_id.id_for_label }}">Employee ID / Code</label>
+                {{ form.employee_id }}
+                {{ form.employee_id.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.designation.id_for_label }}">Designation / Role</label>
+                {{ form.designation }}
+                {{ form.designation.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email Address</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.bank_account_no.id_for_label }}">Bank Account Number</label>
+                {{ form.bank_account_no }}
+                {{ form.bank_account_no.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.date_of_joining.id_for_label }}">Date of Joining</label>
+                {{ form.date_of_joining }}
+                {{ form.date_of_joining.errors }}
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ action }} Employee</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
