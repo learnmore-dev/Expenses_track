@@ -1,105 +1,138 @@
-<!DOCTYPE html>
-<html>
-<head>
-    {% load static %}
-    <meta charset="UTF-8" />
-    <title>IT Courses Info</title>
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
-    <style>
-        /* Styles for Explore Top Subjects section */
-        .explore-section {
-            padding: 2rem 1rem; 
-            max-width: 900px; 
-            margin: 2rem auto;
-            font-family: Arial, sans-serif;
-        }
-        .explore-section h2 {
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        .subjects-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .subject-box {
-            background-color: #FEF8EC;
-            color: #162A22;
-            border: 1px solid #F3BD63;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: default;
-            user-select: none;
-        }
-        .it-courses-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 2rem 1rem;
-            font-family: Arial, sans-serif;
-        }
-        .it-courses-text p {
-            line-height: 1.5;
-            font-size: 1rem;
-            color: #333;
-        }
-        .it-courses-text ul {
-            margin-top: 1.5rem;
-            list-style-type: none;
-            padding-left: 0;
-            color: #444;
-        }
-        .it-courses-text ul li {
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-        }
-    </style>
-</head>
-<body>
-    <div class="it-courses-container">
-        <h1>Free Online IT and Computing Courses</h1>
-        <img src="{% static 'image.jpg' %}" alt="IT Courses Description" style="max-width:100%; margin-bottom:2rem;"/>
-        <div class="it-courses-text">
-            <p>
-                IT is one of our most popular categories, with in-depth courses and tutorials across all aspects of information technology.
-                Sign up today to learn about cryptocurrency, blockchain, computer networking and server management.
-                You can take free classes for in-demand languages like <b>Python</b>, <b>JavaScript and C++</b>, applying for official certification to take your programming career to the next level.
-                We also cover growing skills like pentesting, full stack and <b>MEAN stack development</b>, and <b>database management</b>.
-                Our courses have been developed by top IT organizations like CodeRed (premium cybersecurity tutorials), Microsoft (the world’s most successful software developer),
-                the National Institute of Standards and Technology (a division of the US Department of Commerce) and the Computing Technology Industry Association (or CompTIA, an American IT certification group).
-                We work with the best to bring you the best. We also cater for those learners who need more everyday skills, like how to use Microsoft 365, PowerPoint or even Zoom optimally.
-                With so many people working remotely, having up-to-date computer skills will allow you to work more efficiently.
-                Our free IT courses cover beginners just starting out with Microsoft Word all the way to advanced ethical hacking.
-                Registration and course material is free - we provide the tools so you can get the skills.
-            </p>
-            <ul>
-                <li>1106 Courses</li>
-                <li>12,666,318 Learners</li>
-                <li>1,302,034 Certificates & Diplomas Earned</li>
-            </ul>
-        </div>
+{% extends 'base.html' %}
+{% load static %}
 
-        <!-- Explore Top Subjects Section -->
-        <div class="explore-section">
-            <h2>Explore Top <span style="color: #B45309;">Subjects</span></h2>
-            <div class="subjects-grid">
-                <div class="subject-box">Technology</div>
-                <div class="subject-box">Programming</div>
-                <div class="subject-box">Coding</div>
-                <div class="subject-box">Microsoft</div>
-                <div class="subject-box">Web Development</div>
-                <div class="subject-box">Data Analysis</div>
-                <div class="subject-box">Software Development</div>
-                <div class="subject-box">Cybersecurity</div>
-                <div class="subject-box">Web Design</div>
-                <div class="subject-box">Artificial Intelligence (AI)</div>
-                <div class="subject-box">Machine Learning</div>
-                <div class="subject-box">Databases</div>
-                <div class="subject-box">Network Security</div>
-                <div class="subject-box">Cloud Computing</div>
-                <div class="subject-box">Data Science</div>
+{% block title %}IT &amp; Software Courses | LearnMore Technologies Portal{% endblock %}
+
+{% block content %}
+<div class="stagger-sections">
+    <!-- TRACK HERO -->
+    <div class="hero-premium" style="margin-bottom: 1.75rem;">
+        <div class="hero-float-orb hero-float-orb-1" aria-hidden="true"></div>
+        <div class="hero-float-orb hero-float-orb-2" aria-hidden="true"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div style="flex: 1; min-width: 280px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <span class="badge-status badge-rose" style="font-size: 0.76rem; padding: 5px 12px;">
+                        <i class="fa-solid fa-laptop-code"></i> LMT Training Track
+                    </span>
+                    <span class="badge-status badge-info" style="font-size: 0.76rem; padding: 5px 12px;">
+                        Technical &amp; Placement Prep
+                    </span>
+                </div>
+
+                <h1 class="hero-gradient-title hero-word-reveal" style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.18;">
+                    IT &amp; Software Engineering Courses
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 1.25rem; max-width: 620px; line-height: 1.6;">
+                    Structured hands-on training across Python, Full-Stack Web Development, Cloud Computing, Data Engineering, AI/ML, and Cybersecurity — built to prepare LearnMore Technologies candidates for technical interviews and placement drives.
+                </p>
+
+                <div class="hero-cta-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{% url 'home' %}" class="btn-lmt btn-secondary-glass btn-magnetic">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Home
+                    </a>
+                    <a href="{% url 'placements' %}" class="btn-lmt btn-wine btn-magnetic">
+                        <i class="fa-solid fa-briefcase"></i> Placement Directory
+                    </a>
+                    <a href="{% url 'internship_list' %}" class="btn-lmt btn-plum btn-magnetic">
+                        <i class="fa-solid fa-award"></i> Internship Certificates
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-glass-summary" style="min-width: 270px;">
+                <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary); margin-bottom: 0.75rem;">
+                    TRACK SNAPSHOT
+                </div>
+                <div class="hero-kpi-grid stagger-grid">
+                    <div class="snapshot-tile snapshot-tile-rose">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Core Stacks</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #E11D48; margin-top: 2px;">15 Skills</div>
+                    </div>
+                    <div class="snapshot-tile snapshot-tile-lavender">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Focus Mode</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #4338CA; margin-top: 2px;">Hands-On</div>
+                    </div>
+                    <div class="snapshot-tile snapshot-tile-emerald">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Projects</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #059669; margin-top: 2px;">Live Labs</div>
+                    </div>
+                    <div class="snapshot-tile snapshot-tile-orchid">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Certification</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; color: #7C3AED; margin-top: 2px;">Included</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</body>
-</html>
+
+    <!-- SWITCH TRACK TABS -->
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <a href="{% url 'it_courses' %}" class="btn-lmt btn-wine" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-laptop-code"></i> IT &amp; Software</a>
+        <a href="{% url 'business' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chart-line" style="color: #D97706;"></i> Business Skills</a>
+        <a href="{% url 'management' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-people-group" style="color: #7C3AED;"></i> Management</a>
+        <a href="{% url 'teaching' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-chalkboard-user" style="color: #059669;"></i> Teaching &amp; Mentoring</a>
+        <a href="{% url 'personal' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 1rem; font-size: 0.84rem;"><i class="fa-solid fa-compass" style="color: #2563EB;"></i> Career &amp; Soft Skills</a>
+    </div>
+
+    <!-- CORE MODULES -->
+    <div class="grid-cards stagger-grid" style="margin-bottom: 1.85rem;">
+        <div class="feature-card op-card-rose tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #FFE4E6; color: #BE123C;"><i class="fa-brands fa-python"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Python, JavaScript &amp; Full-Stack</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Core programming in Python, JavaScript, C++, Django/MEAN full-stack architectures, REST APIs, and SQL/NoSQL database design.
+                </p>
+            </div>
+        </div>
+
+        <div class="feature-card op-card-mint tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #D1FAE5; color: #059669;"><i class="fa-solid fa-cloud"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Cloud, DevOps &amp; Data Engineering</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Server administration, networking fundamentals, ETL data pipelines, cloud deployment workflows, and analytics reporting.
+                </p>
+            </div>
+        </div>
+
+        <div class="feature-card op-card-orchid tilt-card-3d" style="margin: 0;">
+            <div class="card-spotlight" aria-hidden="true"></div>
+            <div>
+                <div class="card-icon" style="background: #EDE9FE; color: #6D28D9;"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.4rem;">AI / ML &amp; Cybersecurity</h3>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0;">
+                    Applied machine learning, practical AI workflows, network security, ethical hacking foundations, and productivity tools.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPLORE SUBJECTS -->
+    <div class="glass-panel reveal-on-scroll" style="padding: 1.65rem 1.85rem;">
+        <h2 style="font-size: 1.18rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+            <span style="width: 32px; height: 32px; border-radius: 9px; background: #FFE4E6; color: #E11D48; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                <i class="fa-solid fa-tags"></i>
+            </span>
+            Explore Top IT Subjects
+        </h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Python Programming</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Web Development</span>
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Full-Stack &amp; Django</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">JavaScript &amp; React</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Artificial Intelligence (AI)</span>
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Machine Learning</span>
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Data Engineering &amp; Analysis</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Databases &amp; SQL</span>
+            <span class="badge-status badge-info" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Cloud Computing</span>
+            <span class="badge-status badge-rose" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Cybersecurity &amp; Networking</span>
+            <span class="badge-status badge-success" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Software Design</span>
+            <span class="badge-status badge-gold" style="padding: 0.48rem 0.95rem; font-size: 0.84rem;">Microsoft 365 &amp; Tooling</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}Dashboard | Learnmore Technologies{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>Welcome to Learnmore Technologies</h1>
+        <p style="color: var(--text-secondary);">Select a document type below to manage or generate certificates,
+            payslips, and offer letters.</p>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <h3>Employees</h3>
+            <div class="stat-value">{{ employees_count }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <h3>Offer Letters</h3>
+            <div class="stat-value">{{ offer_letters_count }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                <line x1="12" y1="11" x2="12" y2="17"></line>
+                <line x1="9" y1="14" x2="15" y2="14"></line>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <h3>Internships</h3>
+            <div class="stat-value">{{ internships_count }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <h3>Payslips</h3>
+            <div class="stat-value">{{ payslips_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Quick Actions -->
+    <div>
+        <div class="card">
+            <h2>Quick Generators</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Select an action below to instantly generate
+                a document.</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <a href="{% url 'offer_letter_create' %}" class="btn btn-primary" style="padding: 1.25rem;">
+                    Generate Offer Letter
+                </a>
+                <a href="{% url 'internship_create' %}" class="btn btn-primary"
+                    style="padding: 1.25rem; background-color: #4f46e5;">
+                    Generate Internship Cert
+                </a>
+                <a href="{% url 'payslip_create' %}" class="btn btn-primary"
+                    style="padding: 1.25rem; background-color: #10b981;">
+                    Generate Payslip
+                </a>
+                <a href="{% url 'employee_create' %}" class="btn btn-secondary" style="padding: 1.25rem;">
+                    Add New Employee
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Payslips</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Company</th>
+                            <th>Period</th>
+                            <th>Net Pay</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payslip in recent_payslips %}
+                        <tr>
+                            <td><strong>{{ payslip.employee.name }}</strong></td>
+                            <td>{{ payslip.company.short_name }}</td>
+                            <td>{{ payslip.pay_period_month }} {{ payslip.pay_period_year }}</td>
+                            <td>₹{{ payslip.net_payable }}</td>
+                            <td>
+                                <a href="{% url 'payslip_detail' payslip.pk %}" class="btn btn-sm btn-secondary">View /
+                                    Print</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-secondary);">No payslips
+                                generated yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar - Active Templates -->
+    <div>
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="margin: 0;">Registered Companies</h2>
+                <a href="{% url 'company_list' %}"
+                    style="font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: 600;">Manage</a>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for company in companies %}
+                <a href="{% url 'company_edit' company.pk %}" style="text-decoration: none; display: block;">
+                    <div style="background-color: #F8FAFC; border: 1px solid var(--border-light); border-radius: 10px; padding: 0.9rem 1rem; display: flex; align-items: center; gap: 1rem; transition: all 0.2s ease;"
+                        onmouseover="this.style.borderColor='var(--primary)'"
+                        onmouseout="this.style.borderColor='var(--border-light)'">
+                        <div
+                            style="background-color: white; border-radius: 6px; padding: 0.25rem; display: flex; align-items: center; justify-content: center; width: 60px; height: 35px; overflow: hidden;">
+                            <img src="{{ company.logo_url }}" alt="{{ company.logo_alt }}"
+                                style="height: 100%; width: 100%; object-fit: contain;">
+                        </div>
+                        <div>
+                            <h4 style="margin: 0; font-size: 0.95rem; color: var(--text-primary);">{{ company.short_name }}</h4>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0;">CIN: {{ company.cin }}</p>
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <p style="color: var(--text-secondary);">No companies registered.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Offer Letters</h2>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for offer in recent_offers %}
+                <li style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+                    <div>
+                        <strong>{{ offer.employee.name }}</strong>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ offer.company.short_name }}
+                        </div>
+                    </div>
+                    <a href="{% url 'offer_letter_detail' offer.pk %}" class="btn btn-sm btn-secondary">View</a>
+                </li>
+                {% empty %}
+                <li style="color: var(--text-secondary); font-size: 0.9rem;">No offer letters yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

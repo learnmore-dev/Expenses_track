@@ -1,0 +1,100 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}{{ action }} Company | DocGen Studio{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>{{ action }} Company</h1>
+        <p style="color: var(--text-secondary);">Fill in company parameters to automatically customize generated PDFs and letters.</p>
+    </div>
+    <a href="{% url 'company_list' %}" class="btn btn-secondary">Back to List</a>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group form-grid-full">
+                <label for="{{ form.name.id_for_label }}">Full Company Legal Name</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.short_name.id_for_label }}">Company Short Name (Identifier)</label>
+                {{ form.short_name }}
+                {{ form.short_name.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.cin.id_for_label }}">Corporate Identification Number (CIN)</label>
+                {{ form.cin }}
+                {{ form.cin.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Official Email Address</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.phone.id_for_label }}">Contact Phone Number</label>
+                {{ form.phone }}
+                {{ form.phone.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.authorized_signatory.id_for_label }}">Authorized Signatory Name</label>
+                {{ form.authorized_signatory }}
+                {{ form.authorized_signatory.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.signatory_title.id_for_label }}">Signatory Title (e.g. Director)</label>
+                {{ form.signatory_title }}
+                {{ form.signatory_title.errors }}
+            </div>
+            <div class="form-group form-grid-full">
+                <label for="{{ form.address.id_for_label }}">Registered Office Address</label>
+                {{ form.address }}
+                {{ form.address.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.logo_image.id_for_label }}">Company Logo Image</label>
+                {% if company and company.logo_image %}
+                    <div style="background-color: white; padding: 0.5rem; display: inline-block; border-radius: 6px; margin-bottom: 0.5rem;">
+                        <img src="{{ company.logo_image.url }}" style="height: 50px; object-fit: contain;">
+                    </div>
+                {% endif %}
+                {{ form.logo_image }}
+                {{ form.logo_image.errors }}
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                    Upload a PNG, JPG or SVG logo file (leaves as default LT logo if blank).
+                </p>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.signature_image.id_for_label }}">Authorized Signatory Signature Image</label>
+                {% if company and company.signature_image %}
+                    <div style="background-color: white; padding: 0.5rem; display: inline-block; border-radius: 6px; margin-bottom: 0.5rem;">
+                        <img src="{{ company.signature_image.url }}" style="height: 40px; object-fit: contain;">
+                    </div>
+                {% endif %}
+                {{ form.signature_image }}
+                {{ form.signature_image.errors }}
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                    Upload a signature image to display on letters.
+                </p>
+            </div>
+            <div class="form-group form-grid-full">
+                <label for="{{ form.signature_text.id_for_label }}">Signature Text / Name (Fallback)</label>
+                {{ form.signature_text }}
+                {{ form.signature_text.errors }}
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                    This text name will display in handwriting font if no signature image is uploaded.
+                </p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{% url 'company_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ action }} Company</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

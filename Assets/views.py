@@ -468,14 +468,25 @@ def upload_students(request):
 
 
 @login_required
-@faculty_required
 def download_students(request):
-    company_name = request.GET.get('company')
-    if not company_name:
-        return redirect('placements')
+    company_name = (request.GET.get('company') or 'ALL').strip()
+    search_q = (request.GET.get('search') or '').strip()
 
-    company_name = company_name.upper()
-    students = Student.objects.filter(company__name__iexact=company_name)
+    if company_name.upper() == 'ALL':
+        students = Student.objects.select_related('company').all().order_by('-id')
+        safe_name = 'all_companies'
+    else:
+        students = Student.objects.select_related('company').filter(company__name__iexact=company_name).order_by('-id')
+        safe_name = ''.join(ch if (ch.isalnum() or ch in ('-', '_')) else '_' for ch in company_name).strip('_') or 'company'
+
+    if search_q:
+        students = students.filter(
+            Q(shortlisted_candidate_name__icontains=search_q) |
+            Q(email_id__icontains=search_q) |
+            Q(contact_number__icontains=search_q) |
+            Q(course_undergone_in_learnmore_technologies__icontains=search_q)
+        )
+
     if students.exists():
         df = pd.DataFrame(list(students.values(
             'shortlisted_candidate_name', 'contact_number', 'email_id',
@@ -488,10 +499,11 @@ def download_students(request):
         response = HttpResponse(
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         )
-        response['Content-Disposition'] = f'attachment; filename={company_name}_students.xlsx'
+        response['Content-Disposition'] = f'attachment; filename="{safe_name}_students.xlsx"'
         df.to_excel(response, index=False)
         return response
 
+    messages.info(request, "No candidate records found to export.")
     return redirect('placements')
 
 

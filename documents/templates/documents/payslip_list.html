@@ -1,0 +1,60 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}Payslips | DocGen Studio{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>Payslips</h1>
+        <p style="color: var(--text-secondary);">Manage and generate monthly employee salary payslips.</p>
+    </div>
+    <a href="{% url 'payslip_create' %}" class="btn btn-primary" style="background-color: #10b981;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Generate Payslip
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee Name</th>
+                    <th>Company</th>
+                    <th>Pay Period</th>
+                    <th>Paid Days</th>
+                    <th>Gross Earnings</th>
+                    <th>Total Deductions</th>
+                    <th>Net Payable</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payslip in payslips %}
+                    <tr>
+                        <td><strong>{{ payslip.employee.name }}</strong></td>
+                        <td>{{ payslip.company.short_name }}</td>
+                        <td>{{ payslip.pay_period_month }} {{ payslip.pay_period_year }}</td>
+                        <td>{{ payslip.paid_days }}</td>
+                        <td>₹{{ payslip.gross_earnings }}</td>
+                        <td>₹{{ payslip.total_deductions }}</td>
+                        <td style="color: var(--success); font-weight: 600;">₹{{ payslip.net_payable }}</td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{% url 'payslip_detail' payslip.pk %}" class="btn btn-sm btn-secondary">View / Print</a>
+                                <a href="{% url 'payslip_delete' payslip.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                            No payslips generated yet. Click "Generate Payslip" to start.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

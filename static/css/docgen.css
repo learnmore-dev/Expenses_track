@@ -1,0 +1,326 @@
+/* ==========================================================================
+   DOCGEN STUDIO SCOPED STYLES (LMT Light Glassmorphic Theme)
+   Strictly scoped inside .docgen-studio so global portal styles stay intact.
+   ========================================================================== */
+
+.docgen-studio {
+  --border-color: var(--border-light);
+  --primary: #4F46E5;
+  --success: #059669;
+  --danger: #E11D48;
+}
+
+.docgen-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--secondary-plum);
+  border-radius: 16px;
+  padding: 0.75rem 1.15rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.docgen-subnav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.docgen-subnav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.docgen-subnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.42rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: #F8FAFC;
+  border: 1px solid var(--border-light);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.docgen-subnav-link:hover {
+  color: var(--secondary-plum);
+  border-color: #D8B4FE;
+  background: #FAF5FF;
+}
+
+.docgen-subnav-link.active {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+  border-color: #6D28D9;
+  box-shadow: 0 4px 10px rgba(109, 40, 217, 0.22);
+}
+
+.docgen-studio .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.docgen-studio .page-header h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem 0;
+}
+
+.docgen-studio .page-header p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.docgen-studio .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.15rem;
+  margin-bottom: 1.75rem;
+}
+
+.docgen-studio .stat-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.docgen-studio .stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.docgen-studio .stat-icon {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 12px;
+  background: #EDE9FE;
+  color: #6D28D9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.docgen-studio .stat-info h3 {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.2rem 0;
+}
+
+.docgen-studio .stat-value {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.docgen-studio .dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .docgen-studio .dashboard-grid {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.docgen-studio .card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 1.5rem 1.65rem;
+  margin-bottom: 1.35rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.docgen-studio .card h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 1rem 0;
+}
+
+.docgen-studio .table-responsive {
+  overflow-x: auto;
+  width: 100%;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+}
+
+.docgen-studio table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.docgen-studio th {
+  padding: 0.8rem 1rem;
+  background: #FAFAFB;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.docgen-studio td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.docgen-studio tr:last-child td {
+  border-bottom: none;
+}
+
+.docgen-studio tbody tr:hover td {
+  background-color: #FAF5FF;
+}
+
+.docgen-studio .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.docgen-studio .btn-primary {
+  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+}
+
+.docgen-studio .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+}
+
+.docgen-studio .btn-secondary {
+  background: #FFFFFF;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.docgen-studio .btn-secondary:hover {
+  background: #F8FAFC;
+  border-color: var(--secondary-plum);
+  color: var(--secondary-plum);
+}
+
+.docgen-studio .btn-danger {
+  background: #FFF1F2;
+  color: #BE123C;
+  border-color: #FECDD3;
+}
+
+.docgen-studio .btn-danger:hover {
+  background: #E11D48;
+  color: #FFFFFF;
+}
+
+.docgen-studio .btn-sm {
+  padding: 0.38rem 0.72rem;
+  font-size: 0.78rem;
+  border-radius: 8px;
+}
+
+.docgen-studio .form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+@media (min-width: 768px) {
+  .docgen-studio .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .docgen-studio .form-grid-full {
+    grid-column: span 2;
+  }
+}
+
+.docgen-studio .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0;
+}
+
+.docgen-studio .form-group label {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.docgen-studio .form-input,
+.docgen-studio .form-select,
+.docgen-studio .form-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.92rem;
+  font-family: inherit;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.docgen-studio .form-input:focus,
+.docgen-studio .form-select:focus,
+.docgen-studio .form-textarea:focus {
+  border-color: var(--secondary-plum);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+}
+
+.docgen-studio .errorlist {
+  list-style: none;
+  margin: 0.25rem 0 0 0;
+  padding: 0;
+  color: #BE123C;
+  font-size: 0.8rem;
+  font-weight: 600;
+}

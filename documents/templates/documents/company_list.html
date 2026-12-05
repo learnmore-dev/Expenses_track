@@ -1,0 +1,68 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}Manage Companies | DocGen Studio{% endblock %}
+
+{% block docgen_content %}
+<div class="page-header">
+    <div>
+        <h1>Companies</h1>
+        <p style="color: var(--text-secondary);">Manage company profile data, CINs, addresses, signatures, and logos.</p>
+    </div>
+    <a href="{% url 'company_create' %}" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Add Company
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Logo</th>
+                    <th>Short Name</th>
+                    <th>Full Company Name</th>
+                    <th>CIN</th>
+                    <th>Email / Phone</th>
+                    <th>Signatory</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in companies %}
+                    <tr>
+                        <td>
+                            <div style="background-color: white; border-radius: 4px; padding: 0.25rem; display: inline-flex; align-items: center; justify-content: center; height: 40px; width: 80px; overflow: hidden;">
+                                <img src="{{ company.logo_url }}" alt="{{ company.logo_alt }}" style="height: 100%; width: 100%; object-fit: contain;">
+                            </div>
+                        </td>
+                        <td><strong>{{ company.short_name }}</strong></td>
+                        <td>{{ company.name }}</td>
+                        <td><code>{{ company.cin }}</code></td>
+                        <td>
+                            <span style="font-size: 0.8rem;">{{ company.email }}</span><br>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">{{ company.phone|default:"-" }}</span>
+                        </td>
+                        <td>
+                            <span style="font-size: 0.85rem; font-weight: 500;">{{ company.authorized_signatory }}</span><br>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">{{ company.signatory_title }}</span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{% url 'company_edit' company.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+                                <a href="{% url 'company_delete' company.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                            No companies registered. Click "Add Company" to create one.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
