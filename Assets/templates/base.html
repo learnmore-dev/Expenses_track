@@ -47,7 +47,7 @@
                         <span>Home</span>
                     </a>
 
-                    {% if request.session.is_faculty %}
+                    {% if request.session.is_faculty or is_portal_admin %}
                         <a href="{% url 'admin_dashboard' %}" data-tooltip="Admin Dashboard" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'manage_users' or request.resolver_match.url_name == 'create_user_account' or request.resolver_match.url_name == 'manage_roles' or request.resolver_match.url_name == 'manage_events' %}active{% endif %}">
                             <i class="fa-solid fa-gauge-high sb-icon-admin"></i>
                             <span>Admin Dashboard</span>
@@ -72,6 +72,11 @@
                     <a href="{% url 'call_recordings_hub' %}" data-tooltip="Call Recordings" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'call_recordings_hub' %}active{% endif %}">
                         <i class="fa-solid fa-headset sb-icon-calls"></i>
                         <span>Call Recordings</span>
+                    </a>
+
+                    <a href="{% url 'work_reports_hub' %}" data-tooltip="Daily Reports &amp; Attendance" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'work_reports_hub' %}active{% endif %}">
+                        <i class="fa-solid fa-calendar-check" style="color: #059669;"></i>
+                        <span>Daily Reports</span>
                     </a>
 
                     <!-- Document Studio Submenu -->
@@ -113,7 +118,7 @@
                                 </a>
                             {% endfor %}
 
-                            {% if request.session.is_faculty %}
+                            {% if request.session.is_faculty or is_portal_admin %}
                                 <a href="{% url 'manage_portals' %}" class="lmt-sidebar-sublink" style="color: var(--primary-wine); font-weight: 700;">
                                     <i class="fa-solid fa-circle-plus"></i>
                                     <span>Manage Portals</span>
@@ -122,7 +127,7 @@
                         </div>
                     </div>
 
-                    {% if request.session.is_faculty %}
+                    {% if request.session.is_faculty or is_portal_admin %}
                         <div class="lmt-sidebar-label">Quick Entry</div>
 
                         <div class="lmt-sidebar-group {% if request.resolver_match.url_name == 'add_asset' %}open{% endif %}">
@@ -147,7 +152,7 @@
                             <span>Add Expense</span>
                         </a>
 
-                        <a href="{% url 'manage_users' %}" data-tooltip="Employees & Roles" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'manage_users' or request.resolver_match.url_name == 'create_user_account' or request.resolver_match.url_name == 'manage_roles' %}active{% endif %}">
+                        <a href="{% url 'manage_users' %}" data-tooltip="Employees & Roles" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'manage_users' or request.resolver_match.url_name == 'create_user_account' or request.resolver_match.url_name == 'manage_roles' or request.resolver_match.url_name == 'employee_360' or request.resolver_match.url_name == 'employee_360_by_docgen' %}active{% endif %}">
                             <i class="fa-solid fa-users-gear"></i>
                             <span>Employees & Roles</span>
                         </a>
@@ -159,7 +164,7 @@
                         <div class="lmt-sidebar-footer-text">
                             <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">Portal Mode</div>
                             <div style="font-size: 0.85rem; font-weight: 700; color: var(--emerald-green); margin-top: 2px; display: flex; align-items: center; gap: 6px;">
-                                {% if request.session.is_faculty %}
+                                {% if request.session.is_faculty or is_portal_admin %}
                                     <i class="fa-solid fa-shield-halved"></i> Admin
                                 {% else %}
                                     <i class="fa-solid fa-user"></i> {{ request.user.profile.role|default:"Employee" }}
@@ -182,9 +187,9 @@
                             <i class="fa-solid fa-bars"></i>
                         </button>
 
-                        <form method="get" action="{% url 'placements' %}" class="lmt-header-search">
+                        <form method="get" action="{% url 'global_search' %}" class="lmt-header-search">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" name="search" placeholder="Search candidates, placements, or emails..." value="{{ request.GET.search|default:'' }}">
+                            <input type="text" name="q" placeholder="Search candidates, assets, staff, offers..." value="{% firstof request.GET.q request.GET.search '' %}">
                         </form>
                     </div>
 
@@ -203,7 +208,7 @@
                                     <span class="badge-status badge-gold" style="font-size: 0.68rem;">Live</span>
                                 </div>
                                 {% if pending_reset_count > 0 %}
-                                    {% if request.session.is_faculty %}
+                                    {% if request.session.is_faculty or is_portal_admin %}
                                         <a href="{% url 'manage_users' %}" style="display: block; padding: 0.55rem 0.65rem; border-radius: 10px; background: #FFF1F2; border: 1px solid #FECDD3; font-size: 0.8rem; color: #9F1239; font-weight: 700; margin-bottom: 0.45rem;">
                                             <i class="fa-solid fa-key" style="margin-right: 5px;"></i> {{ pending_reset_count }} pending password reset request{{ pending_reset_count|pluralize }}. Review →
                                         </a>
@@ -222,7 +227,7 @@
                                 {% else %}
                                     <div style="padding: 0.6rem 0.65rem; border-radius: 10px; background: var(--bg-main); font-size: 0.82rem; color: var(--text-secondary);">
                                         <i class="fa-solid fa-circle-check" style="color: var(--emerald-green); margin-right: 6px;"></i>
-                                        {% if request.session.is_faculty %}
+                                        {% if request.session.is_faculty or is_portal_admin %}
                                             Admin Command Access is unlocked and active.
                                         {% else %}
                                             Signed in to LearnMore Technologies Portal.
@@ -232,7 +237,7 @@
                             </div>
                         </div>
 
-                        {% if not request.session.is_faculty and request.user.username == 'admin' or not request.session.is_faculty and request.user.is_staff %}
+                        {% if not is_portal_admin and request.user.is_staff %}
                             <button type="button" class="btn-lmt btn-gold btn-magnetic" onclick="toggleFacultyModal(true)" style="padding: 0.45rem 0.9rem; font-size: 0.82rem;" data-tooltip="Admin Security PIN">
                                 <i class="fa-solid fa-key"></i> Admin Access
                             </button>

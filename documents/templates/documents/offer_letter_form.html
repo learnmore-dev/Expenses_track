@@ -12,8 +12,76 @@
 </div>
 
 <div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 12px; padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <label for="placed_student_picker" style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary); margin: 0;">
+            <i class="fa-solid fa-user-graduate me-1" style="color: #059669;"></i> Quick Fill from Placed Student:
+        </label>
+        <select id="placed_student_picker" class="form-select" style="max-width: 410px;" onchange="if(this.value){window.location='?student_id='+this.value;}else{window.location='{% url 'offer_letter_create' %}';}">
+            <option value="">-- Choose Placed Student to Auto-Fill --</option>
+            {% if placed_students %}
+                <optgroup label="Placed Students (Selected)">
+                    {% for ps in placed_students %}
+                        <option value="{{ ps.pk }}" {% if prefill.student_id == ps.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ ps.shortlisted_candidate_name }} — {{ ps.company.name|default:"Company" }} ({{ ps.course_undergone_in_learnmore_technologies|default:"General" }})
+                        </option>
+                    {% endfor %}
+                </optgroup>
+            {% endif %}
+            {% if other_candidates %}
+                <optgroup label="Other Placement Candidates">
+                    {% for oc in other_candidates %}
+                        <option value="{{ oc.pk }}" {% if prefill.student_id == oc.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ oc.shortlisted_candidate_name }} — {{ oc.company.name|default:"Company" }}
+                        </option>
+                    {% endfor %}
+                </optgroup>
+            {% endif %}
+        </select>
+    </div>
+
+    {% if prefill.has_prefill %}
+        <div style="background: #FAF5FF; border: 1px solid #DDD6FE; border-radius: 12px; padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div style="font-size: 0.88rem; color: #4C1D95;">
+                <i class="fa-solid fa-sparkles me-1"></i>
+                Pre-filled from Placement Candidate: <strong>{{ prefill.name }}</strong>
+                {% if prefill.employee %}
+                    <span style="color: #059669; font-weight: 700;">(Matched Staff ID: {{ prefill.employee.employee_id }})</span>
+                {% else %}
+                    <span>(Staff profile will be linked automatically when generated)</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
     <form method="post" id="offer-form">
         {% csrf_token %}
+        {% if prefill.has_prefill and not prefill.employee %}
+            <input type="hidden" name="student_id" value="{{ prefill.student_id }}">
+            <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
+                <div style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--secondary-plum); margin-bottom: 0.75rem;">
+                    Auto-Create Staff Profile for Offer Letter (or choose existing below)
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="create_candidate_name">Candidate Full Name</label>
+                        <input type="text" id="create_candidate_name" name="create_candidate_name" value="{{ prefill.name }}" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create_candidate_emp_id">New Employee ID</label>
+                        <input type="text" id="create_candidate_emp_id" name="create_candidate_emp_id" value="{{ prefill.suggested_employee_id }}" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create_candidate_designation">Designation / Role</label>
+                        <input type="text" id="create_candidate_designation" name="create_candidate_designation" value="{{ prefill.domain }}" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create_candidate_email">Candidate Email</label>
+                        <input type="email" id="create_candidate_email" name="create_candidate_email" value="{{ prefill.email }}" class="form-input">
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
         <div class="form-grid">
             <div class="form-group">
                 <label for="{{ form.company.id_for_label }}">Select Company</label>
@@ -21,7 +89,7 @@
                 {{ form.company.errors }}
             </div>
             <div class="form-group">
-                <label for="{{ form.employee.id_for_label }}">Select Employee</label>
+                <label for="{{ form.employee.id_for_label }}">Select Employee {% if prefill.has_prefill and not prefill.employee %}(Optional if creating above){% endif %}</label>
                 {{ form.employee }}
                 {{ form.employee.errors }}
             </div>

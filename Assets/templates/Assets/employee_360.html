@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Employee 360° Profile — {% if target_user %}{{ target_user.username }}{% else %}{{ doc_employee.name }}{% endif %} | LMT Portal{% endblock %}
+
+{% block content %}
+<div class="stagger-sections">
+    <!-- TOP HEADER CARD -->
+    <div class="glass-panel" style="padding: 1.65rem 2rem; margin-bottom: 1.5rem; border-top: 4px solid var(--secondary-plum);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+                <div style="width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, var(--primary-wine), var(--secondary-plum)); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; box-shadow: var(--shadow-sm);">
+                    {% if target_user %}
+                        {{ target_user.username|slice:":1"|upper }}
+                    {% else %}
+                        {{ doc_employee.name|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.3rem;">
+                        <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-primary); margin: 0;">
+                            {% if target_user %}{{ target_user.username }}{% else %}{{ doc_employee.name }}{% endif %}
+                        </h1>
+                        {% if profile %}
+                            <span class="badge-status badge-info">{{ profile.role }}</span>
+                        {% endif %}
+                        {% if target_user %}
+                            {% if target_user.is_active %}
+                                <span class="badge-status badge-success">Active Account</span>
+                            {% else %}
+                                <span class="badge-status badge-error">Disabled</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge-status badge-warning">Payroll Record Only</span>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.86rem; color: var(--text-secondary);">
+                        <span>
+                            <i class="fa-solid fa-id-card me-1" style="color: var(--emerald-green);"></i>
+                            Emp ID: <strong>{% if doc_employee %}{{ doc_employee.employee_id }}{% elif profile and profile.employee_id %}{{ profile.employee_id }}{% else %}Not Set{% endif %}</strong>
+                        </span>
+                        {% if profile and profile.department %}
+                            <span><i class="fa-solid fa-building-user me-1" style="color: var(--secondary-plum);"></i> Dept: <strong>{{ profile.department }}</strong></span>
+                        {% endif %}
+                        {% if doc_employee and doc_employee.designation %}
+                            <span><i class="fa-solid fa-briefcase me-1" style="color: var(--primary-wine);"></i> Designation: <strong>{{ doc_employee.designation }}</strong></span>
+                        {% endif %}
+                        {% if target_user and target_user.email or doc_employee and doc_employee.email %}
+                            <span><i class="fa-solid fa-envelope me-1" style="color: #4F46E5;"></i> {{ target_user.email|default:doc_employee.email }}</span>
+                        {% endif %}
+                        {% if doc_employee and doc_employee.bank_account_no %}
+                            <span><i class="fa-solid fa-building-columns me-1" style="color: #B45309;"></i> Bank A/C: <strong>{{ doc_employee.bank_account_no }}</strong></span>
+                        {% endif %}
+                        {% if doc_employee and doc_employee.date_of_joining %}
+                            <span><i class="fa-solid fa-calendar-check me-1" style="color: var(--emerald-green);"></i> Joined: {{ doc_employee.date_of_joining|date:"d M Y" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{% url 'manage_users' %}" class="btn-lmt btn-secondary-glass">← Employees &amp; Roles</a>
+                <a href="{% url 'employee_list' %}" class="btn-lmt btn-secondary-glass">Staff Directory</a>
+                {% if doc_employee %}
+                    <a href="{% url 'offer_letter_create' %}?employee_id={{ doc_employee.pk }}" class="btn-lmt btn-plum btn-magnetic">
+                        <i class="fa-solid fa-file-contract"></i> + Offer Letter
+                    </a>
+                    <a href="{% url 'payslip_create' %}?employee_id={{ doc_employee.pk }}" class="btn-lmt btn-emerald btn-magnetic">
+                        <i class="fa-solid fa-money-check-dollar"></i> + Payslip
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- PORTAL <-> PAYROLL LINK CONTROL -->
+    <div class="glass-panel" style="padding: 1rem 1.4rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        {% if target_user %}
+            <div style="font-size: 0.88rem; color: var(--text-secondary);">
+                <i class="fa-solid fa-link me-1" style="color: var(--secondary-plum);"></i>
+                {% if doc_employee %}
+                    Linked Payroll Staff Profile: <strong>{{ doc_employee.name }} ({{ doc_employee.employee_id }})</strong>
+                    {% if is_explicit_link %}
+                        <span class="badge-status badge-success" style="font-size: 0.72rem; margin-left: 4px;">Explicit Link</span>
+                    {% else %}
+                        <span class="badge-status badge-info" style="font-size: 0.72rem; margin-left: 4px;">Auto-Matched</span>
+                    {% endif %}
+                {% else %}
+                    <strong>No Payroll / DocGen Staff profile linked yet.</strong> Select one to show Offer Letters &amp; Payslips here.
+                {% endif %}
+            </div>
+            <form method="POST" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="link_docgen">
+                <select name="docgen_employee_id" class="form-control-lmt" style="min-width: 260px; padding: 0.45rem 0.8rem; font-size: 0.85rem;">
+                    <option value="">-- Unlinked / Auto-Match Only --</option>
+                    {% for de in all_doc_employees %}
+                        <option value="{{ de.pk }}" {% if doc_employee and doc_employee.pk == de.pk %}selected{% endif %}>
+                            {{ de.name }} ({{ de.employee_id }}) — {{ de.designation }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-lmt btn-plum" style="padding: 0.45rem 1rem; font-size: 0.84rem;">
+                    Save Link
+                </button>
+            </form>
+        {% else %}
+            <div style="font-size: 0.88rem; color: var(--text-secondary);">
+                <i class="fa-solid fa-triangle-exclamation me-1" style="color: #D97706;"></i>
+                No portal login account is linked to <strong>{{ doc_employee.name }} ({{ doc_employee.employee_id }})</strong> yet. Link an account to display Hardware Assets &amp; Expenses.
+            </div>
+            <form method="POST" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="link_portal_user">
+                <select name="portal_user_id" class="form-control-lmt" style="min-width: 240px; padding: 0.45rem 0.8rem; font-size: 0.85rem;" required>
+                    <option value="">-- Select Portal Account --</option>
+                    {% for pu in all_portal_users %}
+                        <option value="{{ pu.pk }}">{{ pu.username }} ({{ pu.profile.role|default:"User" }})</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-lmt btn-wine" style="padding: 0.45rem 1rem; font-size: 0.84rem;">
+                    Link Portal Account
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <!-- 360 KPI SUMMARY ROW -->
+    <div class="stagger-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.15rem; margin-bottom: 1.75rem;">
+        <div class="stat-card stat-card-sage">
+            <div>
+                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Assigned Hardware</div>
+                <div style="font-size: 1.85rem; font-weight: 800; color: var(--emerald-green);">{{ assigned_assets|length }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">Laptops &amp; equipment</div>
+            </div>
+            <div class="card-icon" style="margin-bottom: 0; background: #FFFFFF; color: var(--emerald-green);"><i class="fa-solid fa-laptop"></i></div>
+        </div>
+
+        <div class="stat-card stat-card-lavender">
+            <div>
+                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Offer Letters</div>
+                <div style="font-size: 1.85rem; font-weight: 800; color: #6D28D9;">{{ offer_letters|length }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">Issued employment letters</div>
+            </div>
+            <div class="card-icon" style="margin-bottom: 0; background: #FFFFFF; color: #6D28D9;"><i class="fa-solid fa-file-contract"></i></div>
+        </div>
+
+        <div class="stat-card stat-card-peach">
+            <div>
+                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Payslips Issued</div>
+                <div style="font-size: 1.85rem; font-weight: 800; color: #B45309;">{{ payslips|length }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">Net paid: ₹{{ total_net_paid }}</div>
+            </div>
+            <div class="card-icon" style="margin-bottom: 0; background: #FFFFFF; color: #D97706;"><i class="fa-solid fa-money-check-dollar"></i></div>
+        </div>
+
+        <div class="stat-card stat-card-rose">
+            <div>
+                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Expense Claims</div>
+                <div style="font-size: 1.85rem; font-weight: 800; color: var(--primary-wine);">₹{{ total_expense_amount }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ expenses|length }} logs ({{ pending_expense_count }} pending)</div>
+            </div>
+            <div class="card-icon" style="margin-bottom: 0; background: #FFFFFF; color: var(--primary-wine);"><i class="fa-solid fa-receipt"></i></div>
+        </div>
+    </div>
+
+    <!-- 2-COLUMN 360 DATA PANELS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 1.5rem; align-items: start;">
+        <!-- ASSIGNED HARDWARE ASSETS -->
+        <div class="glass-panel" style="padding: 1.4rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-laptop" style="color: var(--emerald-green);"></i> Assigned Hardware &amp; Assets
+                </h2>
+                <a href="{% url 'registered_assets' %}" style="font-size: 0.8rem; font-weight: 700; color: var(--emerald-green);">All Assets →</a>
+            </div>
+
+            {% if target_user %}
+                <form method="POST" style="display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assign_asset">
+                    <select name="asset_id" class="form-control-lmt" style="flex: 1; min-width: 200px; padding: 0.42rem 0.75rem; font-size: 0.84rem;" required>
+                        <option value="">-- Assign Asset / Laptop to {{ target_user.username }} --</option>
+                        {% for av in available_assets %}
+                            <option value="{{ av.pk }}">
+                                {{ av.asset_type }}: {{ av.name }} ({{ av.serial_no }}){% if av.assigned_to %} — currently {{ av.assigned_to.username }}{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-lmt btn-emerald" style="padding: 0.42rem 0.9rem; font-size: 0.82rem;">+ Assign</button>
+                </form>
+            {% endif %}
+
+            <div class="table-container" style="border: 1px solid var(--border-light);">
+                <table class="lmt-table" style="font-size: 0.84rem;">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Asset Name / Serial</th>
+                            <th>Branch</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for asset in assigned_assets %}
+                            <tr>
+                                <td><span class="badge-status badge-success">{{ asset.asset_type }}</span></td>
+                                <td>
+                                    <strong>{{ asset.name }}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ asset.serial_no }} &bull; {{ asset.purchase_date|date:"d M Y" }}</div>
+                                </td>
+                                <td>{{ asset.branch_name }}</td>
+                                <td style="text-align: right; white-space: nowrap;">
+                                    <a href="{% url 'edit_asset' asset.pk %}" class="btn-lmt btn-secondary-glass" style="padding: 0.25rem 0.55rem; font-size: 0.75rem;">Edit</a>
+                                    <form method="POST" style="display: inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="unassign_asset">
+                                        <input type="hidden" name="asset_id" value="{{ asset.pk }}">
+                                        <button type="submit" class="btn-lmt btn-danger-soft" style="padding: 0.25rem 0.55rem; font-size: 0.75rem;">Unassign</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No hardware assigned yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- OFFER LETTERS -->
+        <div class="glass-panel" style="padding: 1.4rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-file-contract" style="color: #6D28D9;"></i> Offer Letters
+                </h2>
+                {% if doc_employee %}
+                    <a href="{% url 'offer_letter_create' %}?employee_id={{ doc_employee.pk }}" class="btn-lmt btn-plum" style="padding: 0.32rem 0.8rem; font-size: 0.78rem;">+ Generate</a>
+                {% endif %}
+            </div>
+
+            <div class="table-container" style="border: 1px solid var(--border-light);">
+                <table class="lmt-table" style="font-size: 0.84rem;">
+                    <thead>
+                        <tr>
+                            <th>Entity</th>
+                            <th>Start Date</th>
+                            <th>Monthly CTC</th>
+                            <th style="text-align: right;">Open</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for offer in offer_letters %}
+                            <tr>
+                                <td>
+                                    <strong>{{ offer.company.short_name }}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">Issued {{ offer.letter_date|date:"d M Y" }}</div>
+                                </td>
+                                <td>{{ offer.start_date|date:"d M Y" }}</td>
+                                <td><strong>₹{{ offer.monthly_ctc }}</strong></td>
+                                <td style="text-align: right;">
+                                    <a href="{% url 'offer_letter_detail' offer.pk %}" class="btn-lmt btn-secondary-glass" style="padding: 0.25rem 0.6rem; font-size: 0.76rem;">View / Print</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No offer letters found for this employee.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAYSLIPS -->
+        <div class="glass-panel" style="padding: 1.4rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-money-check-dollar" style="color: #D97706;"></i> Monthly Payslips
+                </h2>
+                {% if doc_employee %}
+                    <a href="{% url 'payslip_create' %}?employee_id={{ doc_employee.pk }}" class="btn-lmt btn-emerald" style="padding: 0.32rem 0.8rem; font-size: 0.78rem;">+ Generate</a>
+                {% endif %}
+            </div>
+
+            <div class="table-container" style="border: 1px solid var(--border-light);">
+                <table class="lmt-table" style="font-size: 0.84rem;">
+                    <thead>
+                        <tr>
+                            <th>Period</th>
+                            <th>Entity</th>
+                            <th>Net Payable</th>
+                            <th style="text-align: right;">Open</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slip in payslips %}
+                            <tr>
+                                <td>
+                                    <strong>{{ slip.pay_period_month }} {{ slip.pay_period_year }}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ slip.paid_days }} paid / {{ slip.lop_days }} LOP</div>
+                                </td>
+                                <td>{{ slip.company.short_name }}</td>
+                                <td><span class="badge-status badge-success">₹{{ slip.net_payable }}</span></td>
+                                <td style="text-align: right;">
+                                    <a href="{% url 'payslip_detail' slip.pk %}" class="btn-lmt btn-secondary-glass" style="padding: 0.25rem 0.6rem; font-size: 0.76rem;">View / Print</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No payslips generated for this employee.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- EXPENSE LOGS -->
+        <div class="glass-panel" style="padding: 1.4rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-receipt" style="color: var(--primary-wine);"></i> Expense Logs &amp; Claims
+                </h2>
+                <a href="{% url 'expense_registered' %}" style="font-size: 0.8rem; font-weight: 700; color: var(--primary-wine);">All Expenses →</a>
+            </div>
+
+            <div class="table-container" style="border: 1px solid var(--border-light);">
+                <table class="lmt-table" style="font-size: 0.84rem;">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Item &amp; Mode</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Edit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exp in expenses %}
+                            <tr>
+                                <td>{{ exp.date|date:"d M Y" }}</td>
+                                <td>
+                                    <strong>{{ exp.item }}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ exp.payment_mode }} &bull; Reimbursed: {{ exp.reimbursed }}</div>
+                                </td>
+                                <td><strong>₹{{ exp.amount }}</strong></td>
+                                <td>
+                                    {% if exp.approval_status == 'APPROVED' %}
+                                        <span class="badge-status badge-success">Approved</span>
+                                    {% elif exp.approval_status == 'REJECTED' %}
+                                        <span class="badge-status badge-error">Rejected</span>
+                                    {% else %}
+                                        <span class="badge-status badge-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align: right;">
+                                    <a href="{% url 'expense_update' exp.pk %}" class="btn-lmt btn-secondary-glass" style="padding: 0.25rem 0.55rem; font-size: 0.75rem;">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No expense claims submitted.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

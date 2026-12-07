@@ -17,6 +17,7 @@ SECRET_KEY = 'django-insecure-is5b2&k^fr9$#z7e&v(q1urls%vzwl-$^hxj)v^t^n_#1=t=zc
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
+PUBLIC_BASE_URL = os.environ.get('PUBLIC_BASE_URL', '').rstrip('/')
 
 # Application definition
 INSTALLED_APPS = [

@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Internship Certificate - {{ internship.intern_name }}</title>
-    <link rel="stylesheet" href="{% static 'css/print.css' %}">
+    <link rel="stylesheet" href="{% static 'css/print.css' %}?v=20261207-1">
     <script src="{% static 'js/html2pdf.bundle.min.js' %}"></script>
     <style>
         /* Screen background styling for print view */
         body {
-            background-color: #1e1e24;
+            background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 52%, #FDF2F8 100%);
+            color: #111827;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -21,9 +22,10 @@
         }
 
         .paper-sheet {
-            background-color: white;
-            color: black;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            background-color: #FFFFFF;
+            color: #111827;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+            border: 1px solid #E2E8F0;
             width: 210mm;
             min-height: 297mm;
             padding: 10mm;
@@ -39,22 +41,29 @@
             padding: 15mm;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             flex-grow: 1;
             box-sizing: border-box;
         }
 
+        .cert-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
         .action-bar {
             width: 210mm;
-            background: #111827;
-            border: 1px solid #374151;
-            padding: 1rem;
-            border-radius: 8px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
             margin-bottom: 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            color: white;
+            color: #1E293B;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
@@ -74,8 +83,8 @@
         .btn-print:hover { background-color: #4338ca; }
         .btn-print-native { background-color: #10b981; color: white; }
         .btn-print-native:hover { background-color: #059669; }
-        .btn-back { background-color: transparent; border-color: #4b5563; color: #d1d5db; }
-        .btn-back:hover { background-color: rgba(255,255,255,0.05); }
+        .btn-back { background-color: #F8FAFC; border-color: #CBD5E1; color: #334155; }
+        .btn-back:hover { background-color: #F1F5F9; }
 
         /* Typography & layout matching the certificate image */
         .company-contact-info {
@@ -89,10 +98,11 @@
         .cert-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
+            gap: 1rem;
             border-bottom: 2px solid #000000;
             padding-bottom: 1rem;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2.25rem;
         }
 
         .cert-title-centered {
@@ -101,7 +111,7 @@
             font-weight: bold;
             text-align: center;
             text-decoration: underline;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
             color: #111827;
             text-transform: capitalize;
         }
@@ -111,24 +121,49 @@
             font-size: 12pt;
             font-weight: bold;
             text-align: center;
-            margin: 2.5rem 0 1.5rem 0;
+            margin: 1.75rem 0 1.75rem 0;
             letter-spacing: 0.5px;
         }
 
         .cert-body-text {
             font-family: 'Times New Roman', Times, serif;
-            font-size: 11pt;
-            line-height: 1.7;
+            font-size: 11.5pt;
+            line-height: 1.75;
             text-align: justify;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
 
         .signature-section {
-            margin-top: 4rem;
+            margin-top: auto;
+            padding-top: 2.5rem;
             display: flex;
-            flex-direction: column;
-            align-items: flex-start;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1.5rem;
             page-break-inside: avoid;
+        }
+
+        .verify-qr-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #F8FAFC;
+            text-align: left;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            flex-shrink: 0;
+        }
+
+        .verify-qr-box img {
+            width: 78px;
+            height: 78px;
+            image-rendering: pixelated;
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            flex-shrink: 0;
         }
 
         .signature-line-block {
@@ -181,8 +216,8 @@
     <!-- Action bar (visible only on screen) -->
     <div class="action-bar no-print">
         <div>
-            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 600;">Internship Certificate Preview</h3>
-            <p style="margin: 0; font-size: 0.8rem; color: #9ca3af;">Click print to save as PDF or print directly</p>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0F172A;">Internship Certificate Preview</h3>
+            <p style="margin: 0; font-size: 0.8rem; color: #64748B;">Click print to save as PDF or print directly</p>
         </div>
         <div style="display: flex; gap: 0.75rem;">
             <a href="{% url 'internship_list' %}" class="btn-action btn-back">Back to List</a>
@@ -201,12 +236,12 @@
     <div class="paper-sheet" id="download-content">
         <div class="page-border">
             <div class="cert-header">
-                <div style="display: flex; align-items: center; gap: 1.5rem; flex: 1;">
-                    <div style="background-color: white; border-radius: 4px; padding: 2px; display: inline-block;">
-                        <img src="{{ internship.company.logo_url }}" alt="{{ internship.company.logo_alt }}" style="height: 65px; max-width: 130px; object-fit: contain;">
+                <div style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 0;">
+                    <div style="background-color: white; border-radius: 4px; padding: 2px; display: inline-block; flex-shrink: 0;">
+                        <img src="{{ internship.company.logo_url }}" alt="{{ internship.company.logo_alt }}" style="height: 62px; max-width: 120px; object-fit: contain;">
                     </div>
-                    <div style="text-align: left;">
-                        <div style="font-family: 'Times New Roman', Times, serif; font-size: 11pt; font-weight: bold; color: #000000; text-transform: uppercase; line-height: 1.2; white-space: nowrap;">
+                    <div style="text-align: left; min-width: 0;">
+                        <div style="font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; font-weight: bold; color: #000000; text-transform: uppercase; line-height: 1.25;">
                             {{ internship.company.name }}
                         </div>
                         <div class="company-contact-info">
@@ -216,44 +251,60 @@
                         </div>
                     </div>
                 </div>
-                <div style="text-align: right; font-size: 11pt; font-weight: bold; white-space: nowrap; margin-left: 1.5rem; align-self: flex-start; margin-top: 0.5rem;">
-                    Date: {{ internship.issue_date|date:"M Y" }}
+                <div style="text-align: right; font-size: 10pt; font-weight: bold; white-space: nowrap; flex-shrink: 0; padding-top: 2px;">
+                    <div>Date: {{ internship.issue_date|date:"M Y" }}</div>
+                    <div style="font-size: 8.2pt; font-weight: 600; color: #334155; margin-top: 4px; font-family: monospace;">
+                        Ref: {{ internship.verification_code }}
+                    </div>
                 </div>
             </div>
 
-            <div class="cert-title-centered">Internship Certificate</div>
+            <div class="cert-main">
+                <div class="cert-title-centered">Internship Certificate</div>
 
-            <div class="cert-whomsoever">TO WHOMSOEVER IT MAY CONCERN</div>
+                <div class="cert-whomsoever">TO WHOMSOEVER IT MAY CONCERN</div>
 
-            <div class="cert-body-text">
-                This is to certify that <strong>Mr {{ internship.intern_name }}</strong> has been offered an internship with <strong>{{ internship.company.name }}</strong> from <strong>{{ internship.start_date|date:"jS F Y" }}</strong> to <strong>{{ internship.end_date|date:"jS F Y" }}</strong> in the domain of <strong>{{ internship.domain }}</strong>.
+                <div class="cert-body-text">
+                    This is to certify that <strong>Mr {{ internship.intern_name }}</strong> has been offered an internship with <strong>{{ internship.company.name }}</strong> from <strong>{{ internship.start_date|date:"jS F Y" }}</strong> to <strong>{{ internship.end_date|date:"jS F Y" }}</strong> in the domain of <strong>{{ internship.domain }}</strong>.
+                </div>
+
+                <div class="cert-body-text">
+                    During this internship period, <strong>Mr {{ internship.intern_name }}</strong> engaged in tasks and projects related to <strong>{{ internship.domain }}</strong>, designed to enhance her professional skills and provide hands-on experience. Her responsibilities will include 
+                    <strong>
+                    {% for task in tasks %}
+                        {{ task }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                    </strong>, and he is expected to adhere to the organization's policies and code of conduct.
+                </div>
+
+                <div class="cert-body-text">
+                    We wish him a productive and enriching internship experience.
+                </div>
             </div>
 
-            <div class="cert-body-text">
-                During this internship period, <strong>Mr {{ internship.intern_name }}</strong> engaged in tasks and projects related to <strong>{{ internship.domain }}</strong>, designed to enhance her professional skills and provide hands-on experience. Her responsibilities will include 
-                <strong>
-                {% for task in tasks %}
-                    {{ task }}{% if not forloop.last %}, {% endif %}
-                {% endfor %}
-                </strong>, and he is expected to adhere to the organization's policies and code of conduct.
-            </div>
-
-            <div class="cert-body-text">
-                We wish him a productive and enriching internship experience.
-            </div>
-
-            <!-- Signature Block -->
+            <!-- Signature & Verification QR Block -->
             <div class="signature-section">
-                <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">
-                    {{ internship.company.name }}
+                <div>
+                    <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">
+                        {{ internship.company.name }}
+                    </div>
+                    <div style="font-size: 9.5pt; color: #4b5563; font-style: italic; margin-top: 0.25rem;">
+                        For {{ internship.company.short_name }}
+                    </div>
+                    
+                    <div class="signature-line-block">
+                        <strong>Authorized Signatory / {{ internship.company.signatory_title }}</strong><br>
+                        Designation
+                    </div>
                 </div>
-                <div style="font-size: 9.5pt; color: #4b5563; font-style: italic; margin-top: 0.25rem;">
-                    For {{ internship.company.short_name }}
-                </div>
-                
-                <div class="signature-line-block">
-                    <strong>Authorized Signatory / {{ internship.company.signatory_title }}</strong><br>
-                    Designation
+
+                <div class="verify-qr-box">
+                    <img src="{{ qr_data_uri }}" alt="QR Code for {{ internship.verification_code }}">
+                    <div style="font-size: 7.5pt; line-height: 1.35; color: #334155;">
+                        <div style="font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 0.03em;">Verify Authenticity</div>
+                        <div style="font-family: monospace; font-weight: 700; color: #4338CA; margin: 3px 0;">{{ internship.verification_code }}</div>
+                        <div style="font-size: 7pt; color: #64748B;">Scan QR code to verify</div>
+                    </div>
                 </div>
             </div>
 

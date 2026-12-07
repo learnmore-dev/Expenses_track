@@ -1,7 +1,6 @@
 
 from django import forms
-from .models import Asset, Student
-from .models import Expense
+from .models import Asset, Student, CompanyEvent, Expense, DailyWorkReport
 
 
 class AssetForm(forms.ModelForm):
@@ -42,11 +41,15 @@ class StudentForm(forms.ModelForm):
             'graduating_percentage',
             'pass_out_year',
             'course_undergone_in_learnmore_technologies',
+            'company',
+            'pipeline_stage',
+            'drive_event',
+            'follow_up_date',
+            'follow_up_note',
             'attended_interview',
             'first_round',
             'second_round',
             'final_round',
-            'company',
         ]
         widgets = {
             'shortlisted_candidate_name': forms.TextInput(attrs={'placeholder': 'Candidate Name', 'class': 'form-control'}),
@@ -56,12 +59,41 @@ class StudentForm(forms.ModelForm):
             'graduating_percentage': forms.NumberInput(attrs={'placeholder': 'Graduating Percentage', 'class': 'form-control', 'step': '0.01'}),
             'pass_out_year': forms.NumberInput(attrs={'placeholder': 'Pass Out Year', 'class': 'form-control'}),
             'course_undergone_in_learnmore_technologies': forms.TextInput(attrs={'placeholder': 'Course Undergone', 'class': 'form-control'}),
+            'company': forms.Select(attrs={'class': 'form-control'}),
+            'pipeline_stage': forms.Select(attrs={'class': 'form-control'}),
+            'drive_event': forms.Select(attrs={'class': 'form-control'}),
+            'follow_up_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'follow_up_note': forms.TextInput(attrs={'placeholder': 'Next reminder e.g. Confirm R2 slot', 'class': 'form-control'}),
             'attended_interview': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'first_round': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'second_round': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'final_round': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'company': forms.Select(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['drive_event'].queryset = CompanyEvent.objects.select_related('company').order_by('-event_date', '-created_at')
+        self.fields['drive_event'].required = False
+        self.fields['drive_event'].empty_label = '-- Link Upcoming Company Drive (Optional) --'
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if 'pipeline_stage' in self.changed_data:
+            instance.set_pipeline_stage(instance.pipeline_stage)
+        else:
+            if instance.final_round:
+                instance.pipeline_stage = 'PLACED'
+            elif instance.pipeline_stage == 'FINAL' and instance.second_round:
+                instance.pipeline_stage = 'FINAL'
+            elif instance.second_round:
+                instance.pipeline_stage = 'R2'
+            elif instance.first_round:
+                instance.pipeline_stage = 'R1'
+            else:
+                instance.pipeline_stage = 'SHORTLISTED'
+        if commit:
+            instance.save()
+        return instance
 
 from django.contrib.auth.models import User
 
@@ -120,3 +152,35 @@ class FacultyLoginForm(forms.Form):
         min_length=4,
         widget=forms.PasswordInput(attrs={'placeholder': '4-digit code'}),
     )
+
+
+class DailyWorkReportForm(forms.ModelForm):
+    class Meta:
+        model = DailyWorkReport
+        fields = [
+            'report_date', 'project_module', 'task_title', 'work_done',
+            'task_type', 'priority', 'start_time', 'end_time',
+            'status', 'blocker', 'next_step', 'reference_link',
+        ]
+        widgets = {
+            'report_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control-lmt'}),
+            'project_module': forms.TextInput(attrs={'placeholder': 'e.g. LMT Portal / Auth', 'class': 'form-control-lmt'}),
+            'task_title': forms.TextInput(attrs={'placeholder': 'Short task summary', 'class': 'form-control-lmt'}),
+            'work_done': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Details of work completed today...', 'class': 'form-control-lmt'}),
+            'task_type': forms.Select(attrs={'class': 'form-control-lmt'}),
+            'priority': forms.Select(attrs={'class': 'form-control-lmt'}),
+            'start_time': forms.TimeInput(attrs={'type': 'time', 'class': 'form-control-lmt'}),
+            'end_time': forms.TimeInput(attrs={'type': 'time', 'class': 'form-control-lmt'}),
+            'status': forms.Select(attrs={'class': 'form-control-lmt'}),
+            'blocker': forms.TextInput(attrs={'placeholder': 'None or blocker details', 'class': 'form-control-lmt'}),
+            'next_step': forms.TextInput(attrs={'placeholder': 'Plan for next shift / tomorrow', 'class': 'form-control-lmt'}),
+            'reference_link': forms.TextInput(attrs={'placeholder': 'PR, file path, or ticket ref', 'class': 'form-control-lmt'}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        st = cleaned.get('start_time')
+        et = cleaned.get('end_time')
+        if st and et and et <= st:
+            self.add_error('end_time', "End time must be later than start time.")
+        return cleaned

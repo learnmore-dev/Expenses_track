@@ -1,3 +1,4 @@
+import secrets
 from django.db import models
 from django.utils import timezone
 
@@ -92,6 +93,26 @@ class InternshipCertificate(models.Model):
         help_text="Comma-separated or bullet list of tasks completed"
     )
     issue_date = models.DateField(default=timezone.now)
+    verification_code = models.CharField(
+        max_length=32,
+        unique=True,
+        blank=True,
+        help_text="Auto-generated unique reference ID for employer verification"
+    )
+
+    @classmethod
+    def generate_verification_code(cls, issue_date=None):
+        year = (issue_date or timezone.localdate()).year
+        for _ in range(20):
+            code = f"LMT-INT-{year}-{secrets.token_hex(3).upper()}"
+            if not cls.objects.filter(verification_code=code).exists():
+                return code
+        return f"LMT-INT-{year}-{secrets.token_hex(5).upper()}"
+
+    def save(self, *args, **kwargs):
+        if not self.verification_code:
+            self.verification_code = self.generate_verification_code(self.issue_date)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Internship Certificate - {self.intern_name} ({self.company.short_name})"

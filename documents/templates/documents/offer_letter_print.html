@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Offer Letter - {{ offer.employee.name }}</title>
-    <link rel="stylesheet" href="{% static 'css/print.css' %}">
+    <link rel="stylesheet" href="{% static 'css/print.css' %}?v=20261207-1">
     <script src="{% static 'js/html2pdf.bundle.min.js' %}"></script>
     <style>
         /* Screen background styling for print view */
         body {
-            background-color: #1e1e24;
+            background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 52%, #FDF2F8 100%);
+            color: #111827;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -28,6 +29,13 @@
         }
 
         .paper-sheet {
+            background-color: #FFFFFF;
+            color: #111827;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 10mm;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+            border: 1px solid #E2E8F0;
             margin-bottom: 2rem;
             position: relative;
             box-sizing: border-box;
@@ -37,15 +45,17 @@
 
         .action-bar {
             width: 210mm;
-            background: #111827;
-            border: 1px solid #374151;
-            padding: 1rem;
-            border-radius: 8px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
             margin-bottom: 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            color: white;
+            color: #1E293B;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
@@ -75,8 +85,8 @@
             flex-grow: 1;
             box-sizing: border-box;
         }
-        .btn-back { background-color: transparent; border-color: #4b5563; color: #d1d5db; }
-        .btn-back:hover { background-color: rgba(255,255,255,0.05); }
+        .btn-back { background-color: #F8FAFC; border-color: #CBD5E1; color: #334155; }
+        .btn-back:hover { background-color: #F1F5F9; }
 
         /* Typography & layout matching the image */
         .line-divider {
@@ -142,8 +152,8 @@
     <!-- Action bar (visible only on screen) -->
     <div class="action-bar no-print">
         <div>
-            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 600;">Offer Letter Preview</h3>
-            <p style="margin: 0; font-size: 0.8rem; color: #9ca3af;">Click print to save as PDF or print directly</p>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0F172A;">Offer Letter Preview</h3>
+            <p style="margin: 0; font-size: 0.8rem; color: #64748B;">Click print to save as PDF or print directly</p>
         </div>
         <div style="display: flex; gap: 0.75rem;">
             <a href="{% url 'offer_letter_list' %}" class="btn-action btn-back">Back to List</a>

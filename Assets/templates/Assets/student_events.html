@@ -55,9 +55,18 @@
 
             <div style="padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                    <span class="badge-status badge-info" style="font-size: 0.75rem; margin-bottom: 0.75rem; display: inline-flex;">
-                        Company Highlight #{{ forloop.counter }}
+                    <span class="badge-status {% if event.is_placement_drive %}badge-purple{% else %}badge-info{% endif %}" style="font-size: 0.75rem; margin-bottom: 0.75rem; display: inline-flex;">
+                        {% if event.is_placement_drive %}
+                            <i class="fa-solid fa-briefcase"></i> Placement Drive{% if event.company %} · {{ event.company.name }}{% endif %}
+                        {% else %}
+                            Company Highlight #{{ forloop.counter }}
+                        {% endif %}
                     </span>
+                    {% if event.event_date %}
+                        <span class="badge-status badge-warning" style="font-size: 0.75rem; margin-bottom: 0.75rem; margin-left: 4px; display: inline-flex;">
+                            <i class="fa-solid fa-calendar-day"></i> Drive: {{ event.event_date|date:"M d, Y" }}
+                        </span>
+                    {% endif %}
                     <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; line-height: 1.35;">
                         {{ event.title }}
                     </h3>

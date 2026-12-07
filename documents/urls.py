@@ -28,6 +28,10 @@ urlpatterns = [
     path('internships/<int:pk>/', views.internship_detail, name='internship_detail'),
     path('internships/<int:pk>/delete/', views.internship_delete, name='internship_delete'),
 
+    # Public Certificate Verification
+    path('verify/', views.verify_certificate, name='verify_certificate_lookup'),
+    path('verify/<str:code>/', views.verify_certificate, name='verify_certificate'),
+
     # Payslip routes
     path('payslips/', views.payslip_list, name='payslip_list'),
     path('payslips/generate/', views.payslip_create, name='payslip_create'),
