@@ -20,6 +20,7 @@
             <thead>
                 <tr>
                     <th>Intern Name</th>
+                    <th>Reference ID</th>
                     <th>Company</th>
                     <th>Domain</th>
                     <th>Duration</th>
@@ -31,6 +32,7 @@
                 {% for internship in internships %}
                     <tr>
                         <td><strong>{{ internship.intern_name }}</strong></td>
+                        <td><code style="font-size: 0.82rem; font-weight: 700; color: #4338CA;">{{ internship.verification_code }}</code></td>
                         <td>{{ internship.company.short_name }}</td>
                         <td>{{ internship.domain }}</td>
                         <td>{{ internship.start_date|date:"d-m-Y" }} to {{ internship.end_date|date:"d-m-Y" }}</td>
@@ -38,13 +40,14 @@
                         <td>
                             <div style="display: flex; gap: 0.5rem;">
                                 <a href="{% url 'internship_detail' internship.pk %}" class="btn btn-sm btn-secondary">View / Print</a>
+                                <a href="{% url 'verify_certificate' internship.verification_code %}" target="_blank" class="btn btn-sm btn-secondary" style="color: #059669; border-color: #A7F3D0;">Verify</a>
                                 <a href="{% url 'internship_delete' internship.pk %}" class="btn btn-sm btn-danger">Delete</a>
                             </div>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
                             No internship certificates generated yet. Click "Generate Internship Certificate" to start.
                         </td>
                     </tr>

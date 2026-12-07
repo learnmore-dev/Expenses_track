@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payslip - {{ payslip.employee.name }} - {{ payslip.pay_period_month }} {{ payslip.pay_period_year }}</title>
-    <link rel="stylesheet" href="{% static 'css/print.css' %}">
+    <link rel="stylesheet" href="{% static 'css/print.css' %}?v=20261207-1">
     <script src="{% static 'js/html2pdf.bundle.min.js' %}"></script>
     <style>
         /* Screen background styling for print view */
         body {
-            background-color: #1e1e24;
+            background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 52%, #FDF2F8 100%);
+            color: #111827;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -21,9 +22,10 @@
         }
 
         .paper-sheet {
-            background-color: white;
-            color: black;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            background-color: #FFFFFF;
+            color: #111827;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+            border: 1px solid #E2E8F0;
             width: 210mm;
             min-height: 297mm;
             padding: 8mm;
@@ -46,15 +48,17 @@
 
         .action-bar {
             width: 210mm;
-            background: #111827;
-            border: 1px solid #374151;
-            padding: 1rem;
-            border-radius: 8px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
             margin-bottom: 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            color: white;
+            color: #1E293B;
         }
 
         .btn-action {
@@ -74,8 +78,8 @@
         .btn-print:hover { background-color: #4f46e5; }
         .btn-print-native { background-color: #10b981; color: white; }
         .btn-print-native:hover { background-color: #059669; }
-        .btn-back { background-color: transparent; border-color: #4b5563; color: #d1d5db; }
-        .btn-back:hover { background-color: rgba(255,255,255,0.05); }
+        .btn-back { background-color: #F8FAFC; border-color: #CBD5E1; color: #334155; }
+        .btn-back:hover { background-color: #F1F5F9; }
 
         /* Typography & Layout matching target Payslip */
         .payslip-header {
@@ -300,8 +304,8 @@
     <!-- Action bar (visible only on screen) -->
     <div class="action-bar no-print">
         <div>
-            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 600;">Payslip Preview</h3>
-            <p style="margin: 0; font-size: 0.8rem; color: #9ca3af;">Click print to save as PDF or print directly</p>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0F172A;">Payslip Preview</h3>
+            <p style="margin: 0; font-size: 0.8rem; color: #64748B;">Click print to save as PDF or print directly</p>
         </div>
         <div style="display: flex; gap: 0.75rem;">
             <a href="{% url 'payslip_list' %}" class="btn-action btn-back">Back to List</a>

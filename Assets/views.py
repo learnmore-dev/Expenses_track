@@ -8,10 +8,12 @@ from django.contrib import messages
 from django.utils import timezone
 from functools import wraps
 from django.contrib.auth.models import User
-from .forms import AssetForm, ExcelUploadForm, ExpenseForm, FacultyLoginForm, StudentForm
-from .models import Asset, Company, Student, Expense, PortalLink, CompanyEvent, UserProfile, CustomRole, CallRecording, PasswordResetRequest
+from .forms import AssetForm, ExcelUploadForm, ExpenseForm, FacultyLoginForm, StudentForm, DailyWorkReportForm
+from .models import Asset, Company, Student, Expense, PortalLink, CompanyEvent, UserProfile, CustomRole, CallRecording, PasswordResetRequest, AttendanceLog, DailyWorkReport
+from documents.models import Employee as DocEmployee, OfferLetter as DocOfferLetter, Payslip as DocPayslip
 import pandas as pd
 import os
+import datetime
 from django.http import JsonResponse
 from django.db.models import Sum, Q
 from django.views.decorators.csrf import csrf_exempt
@@ -20,11 +22,19 @@ from django.views.decorators.csrf import csrf_exempt
 
 EXCEL_FILE_PATH = r"C:\Users\abhis\Downloads\Learnmore placemnet Student Data.xlsx"
 
-# Decorator to ensure faculty access
+def _is_portal_admin(request):
+    user = getattr(request, 'user', None)
+    if not user or not user.is_authenticated:
+        return False
+    user_role = user.profile.role.strip().lower() if (hasattr(user, 'profile') and user.profile.role) else ''
+    return user.is_superuser or bool(request.session.get('is_faculty')) or (user_role == 'admin')
+
+
+# Decorator to ensure faculty/admin access
 def faculty_required(view_func):
     @wraps(view_func)
     def _wrapped_view(request, *args, **kwargs):
-        if not request.session.get('is_faculty'):
+        if not _is_portal_admin(request):
             messages.error(request, "You need faculty access to view this page.")
             return redirect('home')
         return view_func(request, *args, **kwargs)
@@ -51,6 +61,119 @@ def home(request):
     return render(request, 'Assets/home.html', {
         'events': events,
         'portals': portals,
+    })
+
+
+@login_required
+def global_search(request):
+    query = (request.GET.get('q') or request.GET.get('search') or '').strip()
+    scope = (request.GET.get('scope') or 'all').strip().lower()
+    valid_scopes = {'all', 'candidates', 'assets', 'employees', 'offers', 'calls'}
+    if scope not in valid_scopes:
+        scope = 'all'
+
+    user_role = request.user.profile.role.lower() if (hasattr(request.user, 'profile') and request.user.profile.role) else ''
+    is_admin = request.user.is_superuser or bool(request.session.get('is_faculty')) or (user_role == 'admin')
+    is_faculty = bool(request.session.get('is_faculty'))
+
+    candidates = []
+    assets = []
+    portal_users = []
+    docgen_employees = []
+    offer_letters = []
+    call_recordings = []
+
+    if query:
+        candidates = list(
+            Student.objects.select_related('company')
+            .filter(
+                Q(shortlisted_candidate_name__icontains=query) |
+                Q(email_id__icontains=query) |
+                Q(contact_number__icontains=query) |
+                Q(course_undergone_in_learnmore_technologies__icontains=query) |
+                Q(company__name__icontains=query)
+            )
+            .order_by('-id')[:25]
+        )
+
+        asset_qs = Asset.objects.select_related('assigned_to').filter(
+            Q(serial_no__icontains=query) |
+            Q(name__icontains=query) |
+            Q(asset_type__icontains=query) |
+            Q(branch_name__icontains=query) |
+            Q(comment__icontains=query) |
+            Q(assigned_to__username__icontains=query)
+        )
+        if not is_admin:
+            asset_qs = asset_qs.filter(assigned_to=request.user)
+        assets = list(asset_qs.order_by('-id')[:25])
+
+        if is_admin:
+            portal_users = list(
+                User.objects.select_related('profile', 'profile__docgen_employee')
+                .filter(
+                    Q(username__icontains=query) |
+                    Q(email__icontains=query) |
+                    Q(first_name__icontains=query) |
+                    Q(last_name__icontains=query) |
+                    Q(profile__employee_id__icontains=query) |
+                    Q(profile__department__icontains=query) |
+                    Q(profile__role__icontains=query)
+                )
+                .distinct()
+                .order_by('-id')[:25]
+            )
+
+        docgen_employees = list(
+            DocEmployee.objects.filter(
+                Q(name__icontains=query) |
+                Q(employee_id__icontains=query) |
+                Q(designation__icontains=query) |
+                Q(email__icontains=query)
+            )
+            .order_by('-id')[:25]
+        )
+
+        offer_letters = list(
+            DocOfferLetter.objects.select_related('company', 'employee')
+            .filter(
+                Q(employee__name__icontains=query) |
+                Q(employee__employee_id__icontains=query) |
+                Q(employee__designation__icontains=query) |
+                Q(company__name__icontains=query) |
+                Q(company__short_name__icontains=query)
+            )
+            .order_by('-letter_date', '-id')[:25]
+        )
+
+        call_qs = CallRecording.objects.select_related('telecaller').filter(
+            Q(phone_number__icontains=query) |
+            Q(candidate_name__icontains=query) |
+            Q(telecaller_name__icontains=query) |
+            Q(notes__icontains=query)
+        )
+        if not is_admin:
+            call_qs = call_qs.filter(telecaller=request.user)
+        call_recordings = list(call_qs.order_by('-id')[:25])
+
+    employees_total = len(portal_users) + len(docgen_employees)
+    total_results = (
+        len(candidates) + len(assets) + employees_total + len(offer_letters) + len(call_recordings)
+    )
+
+    return render(request, 'Assets/global_search.html', {
+        'query': query,
+        'scope': scope,
+        'is_admin': is_admin,
+        'is_faculty': is_faculty,
+        'candidates': candidates,
+        'assets': assets,
+        'portal_users': portal_users,
+        'docgen_employees': docgen_employees,
+        'employees_total': employees_total,
+        'offer_letters': offer_letters,
+        'call_recordings': call_recordings,
+        'total_results': total_results,
     })
 
 
@@ -122,6 +245,55 @@ def delete_asset(request, pk):
     return render(request, 'Assets/delete_confirm.html', {'asset': asset})
 
 
+def _normalize_phone(phone):
+    digits = ''.join(ch for ch in str(phone or '') if ch.isdigit())
+    if len(digits) < 6:
+        return ''
+    return digits[-10:] if len(digits) > 10 else digits
+
+
+def _parse_optional_date(raw_value):
+    val = (raw_value or '').strip()
+    if not val:
+        return None
+    try:
+        return datetime.date.fromisoformat(val)
+    except ValueError:
+        return None
+
+
+def _match_student_by_phone(phone_number):
+    norm = _normalize_phone(phone_number)
+    if not norm:
+        return None
+    candidates = Student.objects.exclude(contact_number__isnull=True).exclude(contact_number='').only(
+        'id', 'contact_number', 'shortlisted_candidate_name'
+    ).order_by('-id')
+    for stu in candidates:
+        if _normalize_phone(stu.contact_number) == norm:
+            return stu
+    return None
+
+
+def _candidate_call_recordings(student_records):
+    records = list(student_records)
+    if not records:
+        return []
+    record_ids = [r.id for r in records]
+    phone_keys = {_normalize_phone(r.contact_number) for r in records if _normalize_phone(r.contact_number)}
+
+    all_calls = CallRecording.objects.select_related('student', 'telecaller').order_by('-call_timestamp', '-id')
+    matched = []
+    for call in all_calls:
+        if call.student_id in record_ids:
+            matched.append(call)
+            continue
+        call_phone = _normalize_phone(call.phone_number)
+        if call_phone and call_phone in phone_keys:
+            matched.append(call)
+    return matched
+
+
 @login_required
 def placements(request):
     db_companies = list(Company.objects.values_list('name', flat=True))
@@ -147,9 +319,33 @@ def placements(request):
 
     search_query = request.GET.get('search', '').strip()
     selected_company = request.GET.get('company')
+    selected_stage = request.GET.get('stage', 'ALL').strip().upper()
+    if selected_stage not in ('ALL', 'SHORTLISTED', 'R1', 'R2', 'FINAL', 'PLACED', 'FOLLOWUP'):
+        selected_stage = 'ALL'
+
+    today = timezone.localdate()
+    upcoming_drives = list(
+        CompanyEvent.objects.select_related('company')
+        .filter(event_date__gte=today)
+        .order_by('event_date', '-created_at')
+    )
+    upcoming_by_company = {}
+    for ev in upcoming_drives:
+        if ev.company_id and ev.company_id not in upcoming_by_company:
+            upcoming_by_company[ev.company_id] = ev
+
+    # Index call recordings by student_id and normalized phone to avoid N+1 queries
+    calls_by_student_id = {}
+    calls_by_phone = {}
+    for call in CallRecording.objects.select_related('student').order_by('-call_timestamp', '-id'):
+        if call.student_id:
+            calls_by_student_id.setdefault(call.student_id, []).append(call)
+        norm = _normalize_phone(call.phone_number)
+        if norm:
+            calls_by_phone.setdefault(norm, []).append(call)
 
     # Group DB Students by email_id & name
-    all_db_students = Student.objects.all().select_related('company')
+    all_db_students = Student.objects.all().select_related('company', 'drive_event', 'drive_event__company')
 
     # Extract unique candidates
     grouped_candidates = {}
@@ -164,6 +360,18 @@ def placements(request):
                 'records': [],
             }
         grouped_candidates[key]['records'].append(st)
+
+    stage_labels = dict(Student.PIPELINE_STAGE_CHOICES)
+    pipeline_counts = {
+        'ALL': 0,
+        'SHORTLISTED': 0,
+        'R1': 0,
+        'R2': 0,
+        'FINAL': 0,
+        'PLACED': 0,
+        'FOLLOWUP': 0,
+    }
+    due_followups = []
 
     # Process grouped summaries
     students_summary = []
@@ -182,26 +390,102 @@ def placements(request):
                 continue
 
         total_interviews = sum(1 for r in records if r.attended_interview)
-        placed_records = [r for r in records if r.final_round]
+        placed_records = [r for r in records if r.final_round or r.resolved_stage == 'PLACED']
         placed_companies = [r.company.name for r in placed_records if r.company]
-        
+        primary_course = next((r.course_undergone_in_learnmore_technologies for r in records if r.course_undergone_in_learnmore_technologies), '')
+        primary_company = placed_companies[0] if placed_companies else (company_names[0] if company_names else '')
+
+        best_record = max(records, key=lambda r: r.stage_index)
+        highest_stage = best_record.resolved_stage
+        highest_stage_idx = best_record.stage_index
+
+        # Match calls for candidate
+        seen_call_ids = set()
+        cand_calls = []
+        for r in records:
+            for c in calls_by_student_id.get(r.id, []):
+                if c.id not in seen_call_ids:
+                    seen_call_ids.add(c.id)
+                    cand_calls.append(c)
+            norm_r = _normalize_phone(r.contact_number)
+            for c in calls_by_phone.get(norm_r, []):
+                if c.id not in seen_call_ids:
+                    seen_call_ids.add(c.id)
+                    cand_calls.append(c)
+        cand_calls.sort(key=lambda c: (c.call_timestamp, c.id), reverse=True)
+        latest_call = cand_calls[0] if cand_calls else None
+
+        # Determine upcoming drive & follow-up reminder
+        linked_drives = [r.drive_event for r in records if r.drive_event]
+        for r in records:
+            if r.company_id and r.company_id in upcoming_by_company:
+                ev = upcoming_by_company[r.company_id]
+                if ev not in linked_drives:
+                    linked_drives.append(ev)
+        dated_drives = [d for d in linked_drives if d.event_date]
+        next_drive = min(dated_drives, key=lambda d: d.event_date) if dated_drives else (linked_drives[0] if linked_drives else None)
+
+        followup_candidates = []
+        for r in records:
+            if r.follow_up_date:
+                followup_candidates.append((r.follow_up_date, r.follow_up_note or 'Placement follow-up'))
+        for c in cand_calls:
+            if c.next_follow_up_date:
+                label = c.get_outcome_display() or 'Call follow-up'
+                followup_candidates.append((c.next_follow_up_date, f"{label}: {c.notes[:40]}" if c.notes else label))
+        followup_candidates.sort(key=lambda item: item[0])
+        next_follow_up = followup_candidates[0][0] if followup_candidates else None
+        follow_up_note = followup_candidates[0][1] if followup_candidates else ''
+
         if placed_companies:
             final_status = f"Placed at {', '.join(placed_companies)}"
-        elif any(r.first_round or r.second_round or r.attended_interview for r in records):
+        elif highest_stage == 'FINAL':
+            final_status = "Final Round"
+        elif any(r.first_round or r.second_round or r.attended_interview for r in records) or highest_stage in ('R1', 'R2'):
             final_status = "Interviewing"
         else:
             final_status = "Registered"
+
+        pipeline_counts['ALL'] += 1
+        pipeline_counts[highest_stage] += 1
+        if next_follow_up:
+            pipeline_counts['FOLLOWUP'] += 1
+            if next_follow_up <= today + datetime.timedelta(days=7):
+                due_followups.append({
+                    'student_id': cand['primary_id'],
+                    'name': cand['name'],
+                    'company': primary_company,
+                    'date': next_follow_up,
+                    'note': follow_up_note,
+                    'is_overdue': next_follow_up < today,
+                    'is_today': next_follow_up == today,
+                })
+
+        if selected_stage == 'FOLLOWUP' and not next_follow_up:
+            continue
+        elif selected_stage not in ('ALL', 'FOLLOWUP') and highest_stage != selected_stage:
+            continue
 
         students_summary.append({
             'id': cand['primary_id'],
             'name': cand['name'],
             'email': cand['email'],
             'contact': cand['contact'],
+            'course': primary_course,
+            'primary_company': primary_company,
             'all_companies': company_names,
             'placed_companies': placed_companies,
             'total_interviews': total_interviews,
             'total_companies_placed': len(placed_companies),
             'final_status': final_status,
+            'stage': highest_stage,
+            'stage_label': stage_labels.get(highest_stage, highest_stage),
+            'stage_index': highest_stage_idx,
+            'next_drive': next_drive,
+            'next_follow_up': next_follow_up,
+            'follow_up_note': follow_up_note,
+            'latest_call': latest_call,
+            'calls_count': len(cand_calls),
             'is_db': True,
         })
 
@@ -217,25 +501,51 @@ def placements(request):
             if selected_company and selected_company != 'ALL' and selected_company.upper() != c_name:
                 continue
             is_placed = bool(rec.get('final_round', False))
+            ex_stage = 'PLACED' if is_placed else ('R2' if rec.get('second_round') else ('R1' if rec.get('first_round') else 'SHORTLISTED'))
+            pipeline_counts['ALL'] += 1
+            pipeline_counts[ex_stage] += 1
+            if selected_stage == 'FOLLOWUP':
+                continue
+            if selected_stage != 'ALL' and ex_stage != selected_stage:
+                continue
             status = f"Placed at {c_name}" if is_placed else "Registered"
             students_summary.append({
                 'id': rec.get('id', 0),
                 'name': s_name,
                 'email': str(rec.get('email_id', '')),
                 'contact': str(rec.get('contact_number', '')),
+                'course': str(rec.get('course_undergone_in_learnmore_technologies', '')),
+                'primary_company': c_name,
                 'all_companies': [c_name] if c_name else [],
                 'placed_companies': [c_name] if is_placed and c_name else [],
                 'total_interviews': 1 if rec.get('attended_interview') else 0,
                 'total_companies_placed': 1 if is_placed else 0,
                 'final_status': status,
+                'stage': ex_stage,
+                'stage_label': stage_labels.get(ex_stage, ex_stage),
+                'stage_index': Student.PIPELINE_ORDER.index(ex_stage),
+                'next_drive': None,
+                'next_follow_up': None,
+                'follow_up_note': '',
+                'latest_call': None,
+                'calls_count': 0,
                 'is_db': False,
             })
+
+    due_followups.sort(key=lambda item: item['date'])
 
     context = {
         'companies': companies,
         'students': students_summary,
         'selected_company': selected_company,
+        'selected_stage': selected_stage,
         'search_query': search_query,
+        'pipeline_stages': Student.PIPELINE_STAGE_CHOICES,
+        'pipeline_counts': pipeline_counts,
+        'upcoming_drives': upcoming_drives[:6],
+        'due_followups': due_followups[:8],
+        'can_manage_events': _is_portal_admin(request),
+        'today': today,
     }
     return render(request, 'Assets/all_placements.html', context)
 
@@ -346,29 +656,45 @@ def delete_portal(request, pk):
 
 
 @login_required
-@faculty_required
 def manage_events(request):
+    if not _is_portal_admin(request):
+        if request.method == 'POST':
+            messages.error(request, "Admin or faculty access is required to manage company events.")
+        return redirect('student_events')
+
     if request.method == 'POST':
         title = request.POST.get('title', '').strip()
         description = request.POST.get('description', '').strip()
         image = request.FILES.get('image')
+        company_id = request.POST.get('company')
+        event_date = _parse_optional_date(request.POST.get('event_date'))
+        is_placement_drive = bool(request.POST.get('is_placement_drive'))
+
+        company_obj = Company.objects.filter(pk=company_id).first() if company_id else None
 
         if title:
             CompanyEvent.objects.create(
                 title=title,
+                company=company_obj,
+                event_date=event_date,
+                is_placement_drive=is_placement_drive,
                 description=description,
                 image=image
             )
             messages.success(request, f"Company Event '{title}' successfully published!")
             return redirect('manage_events')
 
-    events = CompanyEvent.objects.all().order_by('-created_at')
-    return render(request, 'Assets/manage_events.html', {'events': events})
+    events = CompanyEvent.objects.select_related('company').all().order_by('-event_date', '-created_at')
+    companies = Company.objects.all().order_by('name')
+    return render(request, 'Assets/manage_events.html', {'events': events, 'companies': companies})
 
 
 @login_required
-@faculty_required
 def delete_event(request, pk):
+    if not _is_portal_admin(request):
+        messages.error(request, "Admin or faculty access is required to delete company events.")
+        return redirect('student_events')
+
     event = get_object_or_404(CompanyEvent, pk=pk)
     if request.method == 'POST':
         e_title = event.title
@@ -380,7 +706,7 @@ def delete_event(request, pk):
 
 @login_required
 def student_events(request):
-    events = CompanyEvent.objects.all().order_by('-created_at')
+    events = CompanyEvent.objects.select_related('company').all().order_by('-event_date', '-created_at')
     return render(request, 'Assets/student_events.html', {'events': events})
 
 
@@ -389,9 +715,34 @@ def placement_detail(request, student_id):
     # Check DB first
     db_student = Student.objects.filter(id=student_id).first()
     if db_student:
-        all_records = Student.objects.filter(email_id__iexact=db_student.email_id).select_related('company')
+        all_records = list(
+            Student.objects.filter(email_id__iexact=db_student.email_id)
+            .select_related('company', 'drive_event', 'drive_event__company')
+        )
         placed_companies = [r.company.name for r in all_records if r.final_round and r.company]
+        all_companies = [r.company.name for r in all_records if r.company]
+        company_ids = [r.company_id for r in all_records if r.company_id]
+        primary_course = next((r.course_undergone_in_learnmore_technologies for r in all_records if r.course_undergone_in_learnmore_technologies), '')
+        primary_company = placed_companies[0] if placed_companies else (all_companies[0] if all_companies else '')
         total_interviews = sum(1 for r in all_records if r.attended_interview)
+        best_record = max(all_records, key=lambda r: r.stage_index)
+        today = timezone.localdate()
+
+        candidate_calls = _candidate_call_recordings(all_records)
+        company_events = list(CompanyEvent.objects.select_related('company').order_by('-event_date', '-created_at'))
+        upcoming_drives = []
+        seen_drive_ids = set()
+        for r in all_records:
+            if r.drive_event and r.drive_event_id not in seen_drive_ids:
+                seen_drive_ids.add(r.drive_event_id)
+                upcoming_drives.append(r.drive_event)
+        for ev in company_events:
+            if ev.company_id in company_ids and ev.event_date and ev.event_date >= today and ev.id not in seen_drive_ids:
+                seen_drive_ids.add(ev.id)
+                upcoming_drives.append(ev)
+
+        can_edit_pipeline = _is_portal_admin(request)
+        stage_labels = dict(Student.PIPELINE_STAGE_CHOICES)
 
         context = {
             'student_records': all_records,
@@ -399,8 +750,20 @@ def placement_detail(request, student_id):
             'email_id': db_student.email_id,
             'contact_number': db_student.contact_number,
             'student_id': db_student.id,
+            'primary_course': primary_course,
+            'primary_company': primary_company,
             'total_interviews': total_interviews,
             'placed_companies': placed_companies,
+            'pipeline_stages': Student.PIPELINE_STAGE_CHOICES,
+            'highest_stage': best_record.resolved_stage,
+            'highest_stage_label': stage_labels.get(best_record.resolved_stage, best_record.resolved_stage),
+            'highest_stage_index': best_record.stage_index,
+            'candidate_calls': candidate_calls,
+            'outcome_choices': CallRecording.OUTCOME_CHOICES,
+            'company_events': company_events,
+            'upcoming_drives': upcoming_drives,
+            'can_edit_pipeline': can_edit_pipeline,
+            'today': today,
             'is_db': True,
         }
         return render(request, 'Assets/placement_detail.html', context)
@@ -848,6 +1211,7 @@ def home(request):
 #         pass
 
 
+@login_required
 @faculty_required
 def admin_dashboard(request):
     total_students = Student.objects.count()
@@ -989,6 +1353,175 @@ def manage_users(request):
         'search_q': search_q,
         'status_filter': status_filter,
     })
+
+
+def _find_docgen_employee_for_user(user):
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    if profile.docgen_employee:
+        return profile.docgen_employee, True
+
+    matched = None
+    if profile.employee_id:
+        matched = DocEmployee.objects.filter(employee_id__iexact=profile.employee_id.strip()).first()
+    if not matched and user.email:
+        matched = DocEmployee.objects.filter(email__iexact=user.email.strip()).first()
+    if not matched:
+        matched = DocEmployee.objects.filter(name__iexact=user.username.strip()).first()
+    return matched, False
+
+
+def _build_employee_360_context(target_user=None, doc_employee=None, is_explicit_link=False):
+    profile = None
+    assigned_assets = []
+    expenses = []
+    total_expense_amount = 0
+    pending_expense_count = 0
+    call_recordings_count = 0
+
+    if target_user:
+        profile, _ = UserProfile.objects.get_or_create(user=target_user)
+        if doc_employee is None:
+            doc_employee, is_explicit_link = _find_docgen_employee_for_user(target_user)
+
+        assigned_assets = list(Asset.objects.filter(assigned_to=target_user).order_by('-id'))
+        expenses_qs = Expense.objects.filter(
+            Q(created_by=target_user) | Q(name__iexact=target_user.username)
+        ).distinct().order_by('-date', '-id')
+        expenses = list(expenses_qs)
+        total_expense_amount = expenses_qs.aggregate(total=Sum('amount'))['total'] or 0
+        pending_expense_count = expenses_qs.filter(approval_status='PENDING').count()
+        call_recordings_count = CallRecording.objects.filter(
+            Q(telecaller=target_user) | Q(telecaller_name__iexact=target_user.username)
+        ).distinct().count()
+
+    offer_letters = list(
+        doc_employee.offer_letters.select_related('company').order_by('-letter_date', '-id')
+    ) if doc_employee else []
+    payslips = list(
+        doc_employee.payslips.select_related('company').order_by('-pay_period_year', '-id')
+    ) if doc_employee else []
+    total_net_paid = sum((p.net_payable for p in payslips), 0)
+
+    available_assets = (
+        Asset.objects.select_related('assigned_to')
+        .exclude(assigned_to=target_user)
+        .order_by('-id')
+        if target_user
+        else Asset.objects.none()
+    )
+
+    return {
+        'target_user': target_user,
+        'profile': profile,
+        'doc_employee': doc_employee,
+        'is_explicit_link': is_explicit_link,
+        'assigned_assets': assigned_assets,
+        'available_assets': available_assets,
+        'offer_letters': offer_letters,
+        'payslips': payslips,
+        'total_net_paid': total_net_paid,
+        'expenses': expenses,
+        'total_expense_amount': total_expense_amount,
+        'pending_expense_count': pending_expense_count,
+        'call_recordings_count': call_recordings_count,
+        'all_doc_employees': DocEmployee.objects.all().order_by('name'),
+        'all_portal_users': User.objects.select_related('profile').order_by('username'),
+    }
+
+
+@login_required
+@faculty_required
+def employee_360(request, pk):
+    target_user = get_object_or_404(User, pk=pk)
+    profile, _ = UserProfile.objects.get_or_create(user=target_user)
+
+    if request.method == 'POST':
+        action = (request.POST.get('action') or '').strip()
+
+        if action == 'link_docgen':
+            emp_id = (request.POST.get('docgen_employee_id') or '').strip()
+            if not emp_id:
+                profile.docgen_employee = None
+                profile.save()
+                messages.info(request, f"Unlinked payroll staff record from '{target_user.username}'.")
+            else:
+                doc_emp = get_object_or_404(DocEmployee, pk=emp_id)
+                existing_holder = UserProfile.objects.filter(docgen_employee=doc_emp).exclude(pk=profile.pk).first()
+                if existing_holder:
+                    messages.error(
+                        request,
+                        f"Payroll record '{doc_emp.name} ({doc_emp.employee_id})' is already linked to '{existing_holder.user.username}'.",
+                    )
+                else:
+                    profile.docgen_employee = doc_emp
+                    if not profile.employee_id and doc_emp.employee_id:
+                        profile.employee_id = doc_emp.employee_id
+                    profile.save()
+                    messages.success(
+                        request,
+                        f"Linked '{target_user.username}' to payroll staff '{doc_emp.name} ({doc_emp.employee_id})'.",
+                    )
+            return redirect('employee_360', pk=target_user.pk)
+
+        if action == 'assign_asset':
+            asset_pk = (request.POST.get('asset_id') or '').strip()
+            if asset_pk:
+                asset = get_object_or_404(Asset, pk=asset_pk)
+                asset.assigned_to = target_user
+                asset.save()
+                messages.success(request, f"Assigned '{asset.name} ({asset.serial_no})' to '{target_user.username}'.")
+            return redirect('employee_360', pk=target_user.pk)
+
+        if action == 'unassign_asset':
+            asset_pk = (request.POST.get('asset_id') or '').strip()
+            if asset_pk:
+                asset = get_object_or_404(Asset, pk=asset_pk)
+                if asset.assigned_to_id == target_user.pk:
+                    asset.assigned_to = None
+                    asset.save()
+                    messages.info(request, f"Unassigned '{asset.name} ({asset.serial_no})' from '{target_user.username}'.")
+            return redirect('employee_360', pk=target_user.pk)
+
+    context = _build_employee_360_context(target_user=target_user)
+    return render(request, 'Assets/employee_360.html', context)
+
+
+@login_required
+@faculty_required
+def employee_360_by_docgen(request, emp_pk):
+    doc_emp = get_object_or_404(DocEmployee, pk=emp_pk)
+
+    if request.method == 'POST' and request.POST.get('action') == 'link_portal_user':
+        portal_user_id = (request.POST.get('portal_user_id') or '').strip()
+        if portal_user_id:
+            portal_user = get_object_or_404(User, pk=portal_user_id)
+            profile, _ = UserProfile.objects.get_or_create(user=portal_user)
+            profile.docgen_employee = doc_emp
+            if not profile.employee_id and doc_emp.employee_id:
+                profile.employee_id = doc_emp.employee_id
+            profile.save()
+            messages.success(request, f"Linked '{portal_user.username}' to '{doc_emp.name}'.")
+            return redirect('employee_360', pk=portal_user.pk)
+
+    linked_profile = getattr(doc_emp, 'portal_profile', None)
+    if linked_profile:
+        return redirect('employee_360', pk=linked_profile.user_id)
+
+    matched_user = None
+    if doc_emp.employee_id:
+        p_hit = UserProfile.objects.select_related('user').filter(employee_id__iexact=doc_emp.employee_id).first()
+        if p_hit:
+            matched_user = p_hit.user
+    if not matched_user and doc_emp.email:
+        matched_user = User.objects.filter(email__iexact=doc_emp.email).first()
+    if not matched_user:
+        matched_user = User.objects.filter(username__iexact=doc_emp.name).first()
+
+    if matched_user:
+        return redirect('employee_360', pk=matched_user.pk)
+
+    context = _build_employee_360_context(target_user=None, doc_employee=doc_emp, is_explicit_link=False)
+    return render(request, 'Assets/employee_360.html', context)
 
 
 @login_required
@@ -1224,6 +1757,38 @@ def delete_role(request, pk):
     return redirect('manage_roles')
 
 
+@login_required
+def update_candidate_stage(request, pk):
+    """Update a candidate application's interview stage, linked CompanyEvent drive, or follow-up reminder."""
+    if not _is_portal_admin(request):
+        messages.error(request, "You need faculty/admin access to update candidate pipeline stages.")
+        return redirect('placement_detail', student_id=pk)
+
+    student = get_object_or_404(Student, pk=pk)
+    if request.method == 'POST':
+        new_stage = (request.POST.get('pipeline_stage') or '').strip().upper()
+        if new_stage in Student.PIPELINE_ORDER:
+            student.set_pipeline_stage(new_stage)
+
+        if 'drive_event' in request.POST:
+            drive_id = (request.POST.get('drive_event') or '').strip()
+            student.drive_event = CompanyEvent.objects.filter(pk=drive_id).first() if drive_id else None
+
+        if 'follow_up_date' in request.POST:
+            student.follow_up_date = _parse_optional_date(request.POST.get('follow_up_date'))
+
+        if 'follow_up_note' in request.POST:
+            student.follow_up_note = (request.POST.get('follow_up_note') or '').strip()
+
+        student.save()
+        messages.success(request, f"Updated pipeline status for {student.shortlisted_candidate_name}.")
+
+    next_url = request.POST.get('next')
+    if next_url and next_url.startswith('/'):
+        return redirect(next_url)
+    return redirect('placement_detail', student_id=student.id)
+
+
 @csrf_exempt
 def upload_call_recording_api(request):
     """
@@ -1233,6 +1798,9 @@ def upload_call_recording_api(request):
     - phone_number
     - candidate_name (optional)
     - call_type (OUTGOING / INCOMING / MISSED)
+    - outcome (optional: INTERESTED / CALLBACK_SCHEDULED / NOT_REACHABLE)
+    - next_follow_up_date (optional: YYYY-MM-DD)
+    - student_id (optional)
     - duration_seconds / duration
     - audio_file (.m4a / .mp3 / .wav)
     - notes (optional)
@@ -1242,7 +1810,12 @@ def upload_call_recording_api(request):
         phone_number = request.POST.get('phone_number') or request.POST.get('phone') or 'Unknown'
         candidate_name = request.POST.get('candidate_name') or request.POST.get('candidate') or ''
         call_type = (request.POST.get('call_type') or 'OUTGOING').upper()
-        
+        outcome = (request.POST.get('outcome') or '').strip().upper()
+        valid_outcomes = {c[0] for c in CallRecording.OUTCOME_CHOICES}
+        if outcome not in valid_outcomes:
+            outcome = ''
+        next_follow_up_date = _parse_optional_date(request.POST.get('next_follow_up_date'))
+
         try:
             duration_seconds = int(request.POST.get('duration_seconds') or request.POST.get('duration') or 0)
         except ValueError:
@@ -1257,19 +1830,23 @@ def upload_call_recording_api(request):
         # Resolve telecaller user if exists
         telecaller_user = User.objects.filter(username__iexact=telecaller_username).first()
 
-        # Try to resolve candidate name if missing
-        if not candidate_name and phone_number:
-            clean_num = phone_number.replace(' ', '').replace('-', '').replace('+91', '')
-            stu = Student.objects.filter(contact_number__icontains=clean_num).first()
-            if stu:
-                candidate_name = stu.shortlisted_candidate_name
+        # Resolve linked Student record if student_id or phone matches
+        student_id = request.POST.get('student_id')
+        matched_student = Student.objects.filter(pk=student_id).first() if student_id else None
+        if not matched_student and phone_number:
+            matched_student = _match_student_by_phone(phone_number)
+        if not candidate_name and matched_student:
+            candidate_name = matched_student.shortlisted_candidate_name
 
         recording = CallRecording.objects.create(
             telecaller=telecaller_user,
             telecaller_name=telecaller_username,
+            student=matched_student,
             candidate_name=candidate_name or 'Candidate',
             phone_number=phone_number,
             call_type=call_type if call_type in ['OUTGOING', 'INCOMING', 'MISSED'] else 'OUTGOING',
+            outcome=outcome,
+            next_follow_up_date=next_follow_up_date,
             duration_seconds=duration_seconds,
             audio_file=audio_file,
             notes=notes
@@ -1287,46 +1864,109 @@ def upload_call_recording_api(request):
 
 @login_required
 def call_recordings_hub(request):
-    user_role = request.user.profile.role.lower() if (hasattr(request.user, 'profile') and request.user.profile.role) else ''
-    is_admin = request.user.is_superuser or request.session.get('is_faculty') or (user_role == 'admin')
+    is_admin = _is_portal_admin(request)
     
     # Non-admin users see only their own recordings
     if is_admin:
-        recordings_qs = CallRecording.objects.all().order_by('-id')
+        recordings_qs = CallRecording.objects.select_related('student').all().order_by('-id')
     else:
-        recordings_qs = CallRecording.objects.filter(telecaller=request.user).order_by('-id')
+        recordings_qs = CallRecording.objects.select_related('student').filter(telecaller=request.user).order_by('-id')
 
     # Search & Filter
     search_q = request.GET.get('q', '').strip()
     telecaller_filter = request.GET.get('telecaller', '').strip()
+    outcome_filter = request.GET.get('outcome', '').strip().upper()
 
     if search_q:
         recordings_qs = recordings_qs.filter(
             Q(phone_number__icontains=search_q) |
             Q(candidate_name__icontains=search_q) |
-            Q(telecaller_name__icontains=search_q)
+            Q(telecaller_name__icontains=search_q) |
+            Q(notes__icontains=search_q)
         )
     
     if telecaller_filter:
         recordings_qs = recordings_qs.filter(telecaller_name__iexact=telecaller_filter)
 
+    valid_outcomes = {c[0] for c in CallRecording.OUTCOME_CHOICES}
+    if outcome_filter in valid_outcomes:
+        recordings_qs = recordings_qs.filter(outcome=outcome_filter)
+    elif outcome_filter == 'UNTAGGED':
+        recordings_qs = recordings_qs.filter(outcome='')
+    else:
+        outcome_filter = ''
+
     # Statistics
     total_recordings = recordings_qs.count()
     total_seconds = recordings_qs.aggregate(total=Sum('duration_seconds'))['total'] or 0
     total_minutes = round(total_seconds / 60, 1)
+    today = timezone.localdate()
+    callbacks_due_count = recordings_qs.filter(
+        Q(outcome='CALLBACK_SCHEDULED') | Q(next_follow_up_date__isnull=False)
+    ).count()
     
     # Active telecallers list for filter dropdown
     active_telecallers = CallRecording.objects.values_list('telecaller_name', flat=True).distinct()
 
+    # Resolve matched student profile link on rows without explicit student FK
+    students_by_phone = {}
+    for st in Student.objects.all().only('id', 'contact_number', 'shortlisted_candidate_name'):
+        norm = _normalize_phone(st.contact_number)
+        if norm and norm not in students_by_phone:
+            students_by_phone[norm] = st
+
+    recordings_list = list(recordings_qs)
+    for rec in recordings_list:
+        if rec.student_id:
+            rec.matched_student = rec.student
+        else:
+            rec.matched_student = students_by_phone.get(_normalize_phone(rec.phone_number))
+
     return render(request, 'Assets/call_recordings.html', {
-        'recordings': recordings_qs,
+        'recordings': recordings_list,
         'total_recordings': total_recordings,
         'total_minutes': total_minutes,
+        'callbacks_due_count': callbacks_due_count,
         'active_telecallers': active_telecallers,
+        'outcome_choices': CallRecording.OUTCOME_CHOICES,
+        'outcome_filter': outcome_filter,
         'is_admin': is_admin,
         'search_q': search_q,
         'telecaller_filter': telecaller_filter,
+        'today': today,
     })
+
+
+@login_required
+def update_call_outcome(request, pk):
+    """Update a CallRecording's outcome tag, next follow-up date, notes, or linked candidate."""
+    recording = get_object_or_404(CallRecording, pk=pk)
+    is_admin = _is_portal_admin(request)
+    if not is_admin and recording.telecaller_id != request.user.id:
+        messages.error(request, "You do not have permission to update this call recording.")
+        return redirect('call_recordings_hub')
+
+    if request.method == 'POST':
+        outcome = (request.POST.get('outcome') or '').strip().upper()
+        valid_outcomes = {c[0] for c in CallRecording.OUTCOME_CHOICES}
+        recording.outcome = outcome if outcome in valid_outcomes else ''
+        recording.next_follow_up_date = _parse_optional_date(request.POST.get('next_follow_up_date'))
+        if 'notes' in request.POST:
+            recording.notes = (request.POST.get('notes') or '').strip()
+        student_id = (request.POST.get('student_id') or '').strip()
+        if student_id:
+            stu = Student.objects.filter(pk=student_id).first()
+            if stu:
+                recording.student = stu
+                if not recording.candidate_name or recording.candidate_name == 'Candidate':
+                    recording.candidate_name = stu.shortlisted_candidate_name
+        recording.save()
+        messages.success(request, "Call outcome & follow-up date updated.")
+
+    next_url = request.POST.get('next')
+    if next_url and next_url.startswith('/'):
+        return redirect(next_url)
+    return redirect('call_recordings_hub')
 
 
 @login_required
@@ -1341,3 +1981,306 @@ def delete_call_recording(request, pk):
         recording.delete()
         messages.success(request, "Call recording entry deleted successfully.")
     return redirect('call_recordings_hub')
+
+
+def _parse_work_report_filters(request):
+    today = timezone.localdate()
+    period = (request.GET.get('period') or 'daily').strip().lower()
+    if period not in ('daily', 'monthly'):
+        period = 'daily'
+
+    date_str = (request.GET.get('date') or today.isoformat()).strip()
+    month_str = (request.GET.get('month') or today.strftime('%Y-%m')).strip()
+    emp_filter = (request.GET.get('employee') or '').strip()
+
+    from datetime import date as dt_date
+    try:
+        selected_date = dt_date.fromisoformat(date_str)
+    except ValueError:
+        selected_date = today
+        date_str = today.isoformat()
+
+    try:
+        parts = month_str.split('-')
+        sel_year, sel_month = int(parts[0]), int(parts[1])
+        if not (1 <= sel_month <= 12):
+            raise ValueError
+    except (ValueError, IndexError):
+        sel_year, sel_month = today.year, today.month
+        month_str = today.strftime('%Y-%m')
+
+    return {
+        'today': today,
+        'period': period,
+        'date_str': date_str,
+        'selected_date': selected_date,
+        'month_str': month_str,
+        'sel_year': sel_year,
+        'sel_month': sel_month,
+        'emp_filter': emp_filter,
+    }
+
+
+def _filtered_reports_and_attendance(request, filters):
+    is_admin = _is_portal_admin(request)
+    reports_qs = DailyWorkReport.objects.select_related('user').all()
+    att_qs = AttendanceLog.objects.select_related('user').all()
+
+    if not is_admin:
+        reports_qs = reports_qs.filter(user=request.user)
+        att_qs = att_qs.filter(user=request.user)
+    elif filters['emp_filter'].isdigit():
+        reports_qs = reports_qs.filter(user_id=int(filters['emp_filter']))
+        att_qs = att_qs.filter(user_id=int(filters['emp_filter']))
+
+    if filters['period'] == 'monthly':
+        reports_qs = reports_qs.filter(
+            report_date__year=filters['sel_year'],
+            report_date__month=filters['sel_month'],
+        )
+        att_qs = att_qs.filter(
+            work_date__year=filters['sel_year'],
+            work_date__month=filters['sel_month'],
+        )
+    else:
+        reports_qs = reports_qs.filter(report_date=filters['selected_date'])
+        att_qs = att_qs.filter(work_date=filters['selected_date'])
+
+    return is_admin, reports_qs, att_qs
+
+
+@login_required
+def work_reports_hub(request):
+    filters = _parse_work_report_filters(request)
+    is_admin, reports_qs, att_qs = _filtered_reports_and_attendance(request, filters)
+
+    if request.method == 'POST':
+        form = DailyWorkReportForm(request.POST)
+        if form.is_valid():
+            report = form.save(commit=False)
+            if is_admin and (request.POST.get('target_user_id') or '').isdigit():
+                report.user = get_object_or_404(User, pk=int(request.POST.get('target_user_id')))
+            else:
+                report.user = request.user
+            report.save()
+            messages.success(request, f"Work report task '{report.task_title}' logged ({report.hours_spent} hrs).")
+            return redirect(f"{request.path}?period={filters['period']}&date={filters['date_str']}&month={filters['month_str']}")
+    else:
+        form = DailyWorkReportForm(initial={
+            'report_date': filters['selected_date'],
+            'blocker': 'None',
+        })
+
+    today_attendance = AttendanceLog.objects.filter(user=request.user, work_date=filters['today']).first()
+    total_hours = reports_qs.aggregate(total=Sum('hours_spent'))['total'] or 0
+    completed_count = reports_qs.filter(status='Completed').count()
+    staff_users = User.objects.order_by('username') if is_admin else User.objects.filter(pk=request.user.pk)
+
+    return render(request, 'Assets/work_reports.html', {
+        'form': form,
+        'reports': reports_qs,
+        'attendance_logs': att_qs,
+        'today_attendance': today_attendance,
+        'total_hours': total_hours,
+        'completed_count': completed_count,
+        'is_admin': is_admin,
+        'staff_users': staff_users,
+        **filters,
+    })
+
+
+@login_required
+def attendance_check_in(request):
+    if request.method == 'POST':
+        today = timezone.localdate()
+        now_time = timezone.localtime().time().replace(second=0, microsecond=0)
+        work_mode = (request.POST.get('work_mode') or 'OFFICE').strip().upper()
+        if work_mode not in ('OFFICE', 'REMOTE', 'HYBRID', 'LEAVE'):
+            work_mode = 'OFFICE'
+        notes = (request.POST.get('notes') or '').strip()
+
+        att, created = AttendanceLog.objects.get_or_create(
+            user=request.user,
+            work_date=today,
+            defaults={'check_in': now_time, 'work_mode': work_mode, 'notes': notes},
+        )
+        if not created:
+            if not att.check_in:
+                att.check_in = now_time
+            att.work_mode = work_mode
+            if notes:
+                att.notes = notes
+            att.save()
+            messages.success(request, f"Attendance updated for {today} ({att.get_work_mode_display()}).")
+        else:
+            messages.success(request, f"Checked in for {today} at {att.check_in.strftime('%I:%M %p')} ({att.get_work_mode_display()}).")
+    return redirect('work_reports_hub')
+
+
+@login_required
+def attendance_check_out(request):
+    if request.method == 'POST':
+        today = timezone.localdate()
+        now_time = timezone.localtime().time().replace(second=0, microsecond=0)
+        att, _ = AttendanceLog.objects.get_or_create(
+            user=request.user,
+            work_date=today,
+            defaults={'check_in': now_time, 'check_out': now_time, 'work_mode': 'OFFICE'},
+        )
+        att.check_out = now_time
+        att.save()
+        messages.success(request, f"Checked out for {today} at {att.check_out.strftime('%I:%M %p')} ({att.worked_hours} hrs).")
+    return redirect('work_reports_hub')
+
+
+@login_required
+def delete_work_report(request, pk):
+    report = get_object_or_404(DailyWorkReport, pk=pk)
+    if report.user_id != request.user.pk and not _is_portal_admin(request):
+        messages.error(request, "You can only delete your own work report entries.")
+        return redirect('work_reports_hub')
+    if request.method == 'POST':
+        title = report.task_title
+        report.delete()
+        messages.success(request, f"Removed work report entry '{title}'.")
+    return redirect('work_reports_hub')
+
+
+@login_required
+def export_work_reports(request):
+    import openpyxl
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    filters = _parse_work_report_filters(request)
+    is_admin, reports_qs, att_qs = _filtered_reports_and_attendance(request, filters)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Work Reports"
+
+    headers = [
+        "Date", "Day", "Employee", "Project / Module", "Task / Work Item",
+        "Work Done Today / Details", "Task Type", "Priority",
+        "Start Time", "End Time", "Hours Spent", "Status",
+        "Blocker / Dependency", "Next Step / Plan for Tomorrow", "PR / Ticket / Reference Link",
+    ]
+
+    header_fill = PatternFill(start_color="4338CA", end_color="4338CA", fill_type="solid")
+    alt_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+    total_fill = PatternFill(start_color="EEF2FF", end_color="EEF2FF", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    body_font = Font(name="Calibri", size=10.5, color="1F2937")
+    bold_font = Font(name="Calibri", size=10.5, bold=True, color="1E1B4B")
+    thin = Side(style="thin", color="D1D5DB")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    ws.append(headers)
+    ws.row_dimensions[1].height = 26
+    for col_i in range(1, len(headers) + 1):
+        c = ws.cell(row=1, column=col_i)
+        c.fill = header_fill
+        c.font = header_font
+        c.border = border
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    center_cols = {1, 2, 8, 9, 10, 11, 12}
+    reports_list = list(reports_qs)
+    for r_idx, rep in enumerate(reports_list, start=2):
+        ws.append([
+            rep.report_date.isoformat(),
+            rep.day_name,
+            rep.user.username,
+            rep.project_module,
+            rep.task_title,
+            rep.work_done,
+            rep.task_type,
+            rep.priority,
+            rep.start_time.strftime('%I:%M %p'),
+            rep.end_time.strftime('%I:%M %p'),
+            float(rep.hours_spent),
+            rep.status,
+            rep.blocker or "None",
+            rep.next_step or "-",
+            rep.reference_link or "-",
+        ])
+        ws.row_dimensions[r_idx].height = 38
+        for col_i in range(1, len(headers) + 1):
+            c = ws.cell(row=r_idx, column=col_i)
+            c.font = body_font
+            c.border = border
+            if r_idx % 2 == 1:
+                c.fill = alt_fill
+            c.alignment = Alignment(
+                horizontal="center" if col_i in center_cols else "left",
+                vertical="top",
+                wrap_text=True,
+            )
+            if col_i == 11:
+                c.number_format = "0.00"
+
+    total_row = len(reports_list) + 2
+    ws.row_dimensions[total_row].height = 24
+    for col_i in range(1, len(headers) + 1):
+        c = ws.cell(row=total_row, column=col_i)
+        c.fill = total_fill
+        c.font = bold_font
+        c.border = border
+    ws.cell(row=total_row, column=1, value="TOTAL")
+    ws.cell(row=total_row, column=5, value=f"{len(reports_list)} Tasks Logged")
+    if reports_list:
+        h_cell = ws.cell(row=total_row, column=11, value=f"=SUM(K2:K{len(reports_list) + 1})")
+    else:
+        h_cell = ws.cell(row=total_row, column=11, value=0.0)
+    h_cell.number_format = "0.00"
+    h_cell.alignment = Alignment(horizontal="center", vertical="center")
+
+    widths = [12, 11, 16, 24, 28, 46, 16, 11, 12, 12, 13, 14, 22, 28, 28]
+    for idx, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(idx)].width = w
+    ws.freeze_panes = "A2"
+    if reports_list:
+        ws.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{len(reports_list) + 1}"
+
+    # Second sheet: Attendance Summary
+    ws_att = wb.create_sheet("Attendance")
+    att_headers = ["Date", "Day", "Employee", "Work Mode", "Check In", "Check Out", "Worked Hours", "Notes"]
+    ws_att.append(att_headers)
+    ws_att.row_dimensions[1].height = 24
+    for col_i in range(1, len(att_headers) + 1):
+        c = ws_att.cell(row=1, column=col_i)
+        c.fill = header_fill
+        c.font = header_font
+        c.border = border
+        c.alignment = Alignment(horizontal="center", vertical="center")
+
+    for r_idx, att in enumerate(att_qs, start=2):
+        ws_att.append([
+            att.work_date.isoformat(),
+            att.work_date.strftime('%A'),
+            att.user.username,
+            att.get_work_mode_display(),
+            att.check_in.strftime('%I:%M %p') if att.check_in else "-",
+            att.check_out.strftime('%I:%M %p') if att.check_out else "-",
+            float(att.worked_hours),
+            att.notes or "-",
+        ])
+        for col_i in range(1, len(att_headers) + 1):
+            c = ws_att.cell(row=r_idx, column=col_i)
+            c.font = body_font
+            c.border = border
+            if col_i == 7:
+                c.number_format = "0.00"
+
+    for idx, w in enumerate([13, 12, 18, 16, 13, 13, 14, 30], start=1):
+        ws_att.column_dimensions[get_column_letter(idx)].width = w
+    ws_att.freeze_panes = "A2"
+
+    suffix = filters['month_str'] if filters['period'] == 'monthly' else filters['date_str']
+    filename = f"LMT_Work_Report_{filters['period']}_{suffix}.xlsx"
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response

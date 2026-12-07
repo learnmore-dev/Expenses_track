@@ -37,23 +37,164 @@
             </div>
         </div>
 
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <div class="stat-card-rose" style="border-radius: var(--radius-md); padding: 0.85rem 1.35rem; text-align: center; border: 1px solid rgba(121, 13, 53, 0.12);">
-                <div style="font-size: 1.4rem; font-weight: 800; color: var(--primary-wine);">{{ total_interviews|default:student_records|length }}</div>
-                <div style="font-size: 0.775rem; color: var(--text-primary); font-weight: 700;">Interviews Attended</div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <div class="stat-card-rose" style="border-radius: var(--radius-md); padding: 0.85rem 1.35rem; text-align: center; border: 1px solid rgba(121, 13, 53, 0.12);">
+                    <div style="font-size: 1.4rem; font-weight: 800; color: var(--primary-wine);">{{ total_interviews|default:student_records|length }}</div>
+                    <div style="font-size: 0.775rem; color: var(--text-primary); font-weight: 700;">Interviews Attended</div>
+                </div>
+
+                <div class="stat-card-sage" style="border-radius: var(--radius-md); padding: 0.85rem 1.35rem; text-align: center; border: 1px solid rgba(23, 107, 69, 0.12);">
+                    <div style="font-size: 1.4rem; font-weight: 800; color: var(--emerald-green);">{{ placed_companies|length }}</div>
+                    <div style="font-size: 0.775rem; color: var(--text-primary); font-weight: 700;">Companies Placed</div>
+                </div>
             </div>
 
-            <div class="stat-card-sage" style="border-radius: var(--radius-md); padding: 0.85rem 1.35rem; text-align: center; border: 1px solid rgba(23, 107, 69, 0.12);">
-                <div style="font-size: 1.4rem; font-weight: 800; color: var(--emerald-green);">{{ placed_companies|length }}</div>
-                <div style="font-size: 0.775rem; color: var(--text-primary); font-weight: 700;">Companies Placed</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{% url 'offer_letter_create' %}{% if is_db and student_id %}?student_id={{ student_id }}{% else %}?name={{ student_name|urlencode }}&email={{ email_id|urlencode }}&domain={{ primary_course|default:''|urlencode }}&company={{ primary_company|default:''|urlencode }}{% endif %}"
+                    class="btn-lmt btn-plum btn-magnetic" style="padding: 0.48rem 0.95rem; font-size: 0.82rem;">
+                    <i class="fa-solid fa-file-contract"></i> Generate Offer Letter
+                </a>
+                <a href="{% url 'internship_create' %}{% if is_db and student_id %}?student_id={{ student_id }}{% else %}?name={{ student_name|urlencode }}&email={{ email_id|urlencode }}&domain={{ primary_course|default:''|urlencode }}&company={{ primary_company|default:''|urlencode }}{% endif %}"
+                    class="btn-lmt btn-emerald btn-magnetic" style="padding: 0.48rem 0.95rem; font-size: 0.82rem;">
+                    <i class="fa-solid fa-award"></i> Generate Internship Cert
+                </a>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Detailed Records Table -->
+{% if is_db %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+    <!-- Visual Interview Stage Pipeline & Follow-Up Card -->
+    <div class="glass-panel" style="padding: 1.5rem; border-top: 4px solid var(--secondary-plum);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <h3 style="font-size: 1.05rem; margin: 0; color: var(--text-primary); font-weight: 800;">
+                <i class="fa-solid fa-diagram-project me-1" style="color: var(--secondary-plum);"></i> Interview Stage Pipeline
+            </h3>
+            <span class="badge-status {% if highest_stage == 'PLACED' %}badge-success{% else %}badge-purple{% endif %}" style="font-size: 0.78rem;">
+                Current: {{ highest_stage_label }}
+            </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem;">
+            {% for st_code, st_label in pipeline_stages %}
+                <div style="flex: 1; min-width: 72px; text-align: center; padding: 0.55rem 0.4rem; border-radius: 10px; border: 1px solid {% if forloop.counter0 <= highest_stage_index %}{% if highest_stage == 'PLACED' %}#6EE7B7{% else %}#C4B5FD{% endif %}{% else %}var(--border-light){% endif %}; background: {% if forloop.counter0 <= highest_stage_index %}{% if highest_stage == 'PLACED' %}#ECFDF5{% else %}#F5F3FF{% endif %}{% else %}#FAFAFA{% endif %};">
+                    <div style="font-size: 0.7rem; font-weight: 800; color: {% if forloop.counter0 <= highest_stage_index %}{% if highest_stage == 'PLACED' %}#047857{% else %}#5B21B6{% endif %}{% else %}var(--text-muted){% endif %};">
+                        {{ forloop.counter }}. {{ st_label }}
+                    </div>
+                </div>
+                {% if not forloop.last %}
+                    <span style="color: var(--text-muted); font-size: 0.75rem;">→</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% for record in student_records %}
+            <div style="padding: 0.9rem 1rem; border: 1px solid var(--border-light); border-radius: 12px; background: #FFFFFF; margin-bottom: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 6px;">
+                    <strong style="color: var(--primary-wine); font-size: 0.92rem;">
+                        <i class="fa-solid fa-building me-1"></i> {{ record.company.name|default:"No Company" }}
+                    </strong>
+                    <span class="badge-status {% if record.resolved_stage == 'PLACED' %}badge-success{% else %}badge-info{% endif %}" style="font-size: 0.72rem;">
+                        {{ record.get_pipeline_stage_display }}
+                    </span>
+                </div>
+
+                {% if can_edit_pipeline %}
+                    <form method="post" action="{% url 'update_candidate_stage' record.id %}" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.65rem;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        {% for st_code, st_label in pipeline_stages %}
+                            <button type="submit" name="pipeline_stage" value="{{ st_code }}"
+                                    class="btn-lmt {% if record.resolved_stage == st_code %}{% if st_code == 'PLACED' %}btn-emerald{% else %}btn-plum{% endif %}{% else %}btn-secondary-glass{% endif %}"
+                                    style="padding: 0.25rem 0.6rem; font-size: 0.73rem;">
+                                {{ st_label }}
+                            </button>
+                        {% endfor %}
+                    </form>
+
+                    <form method="post" action="{% url 'update_candidate_stage' record.id %}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <div>
+                            <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px;">Linked Company Drive</label>
+                            <select name="drive_event" class="form-input" style="padding: 0.35rem 0.6rem; font-size: 0.78rem;">
+                                <option value="">-- None --</option>
+                                {% for ev in company_events %}
+                                    <option value="{{ ev.id }}" {% if record.drive_event_id == ev.id %}selected{% endif %}>
+                                        {{ ev.title }}{% if ev.event_date %} ({{ ev.event_date|date:"M d" }}){% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px;">Follow-Up Reminder Date</label>
+                            <input type="date" name="follow_up_date" value="{{ record.follow_up_date|date:'Y-m-d' }}" class="form-input" style="padding: 0.35rem 0.6rem; font-size: 0.78rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px;">Reminder Note</label>
+                            <input type="text" name="follow_up_note" value="{{ record.follow_up_note|default:'' }}" placeholder="e.g. Confirm R2 schedule" class="form-input" style="padding: 0.35rem 0.6rem; font-size: 0.78rem;">
+                        </div>
+                        <button type="submit" class="btn-lmt btn-wine" style="padding: 0.38rem 0.75rem; font-size: 0.78rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Reminder
+                        </button>
+                    </form>
+                {% else %}
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                        {% if record.drive_event %}Drive: <strong>{{ record.drive_event.title }}</strong> {% if record.drive_event.event_date %}({{ record.drive_event.event_date|date:"M d, Y" }}){% endif %}{% endif %}
+                        {% if record.follow_up_date %} · Follow-up: <strong>{{ record.follow_up_date|date:"M d, Y" }}</strong>{% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Upcoming Linked Drives Card -->
+    <div class="glass-panel" style="padding: 1.5rem; border-top: 4px solid var(--accent-gold);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.05rem; margin: 0; color: var(--text-primary); font-weight: 800;">
+                <i class="fa-solid fa-calendar-check me-1" style="color: #D97706;"></i> Upcoming Company Drives
+            </h3>
+            <a href="{% url 'student_events' %}" style="font-size: 0.78rem; font-weight: 700; color: var(--primary-wine);">View Events Gallery →</a>
+        </div>
+
+        {% if upcoming_drives %}
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for ev in upcoming_drives %}
+                    <div style="padding: 0.85rem 1rem; border-radius: 12px; background: #FFFBEB; border: 1px solid #FDE68A;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <strong style="color: var(--text-primary); font-size: 0.92rem;">{{ ev.title }}</strong>
+                            {% if ev.event_date %}
+                                <span class="badge-status badge-warning" style="font-size: 0.74rem;">
+                                    <i class="fa-solid fa-calendar-day"></i> {{ ev.event_date|date:"M d, Y" }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        {% if ev.company %}
+                            <div style="font-size: 0.78rem; color: var(--primary-wine); font-weight: 700; margin-top: 4px;">
+                                <i class="fa-solid fa-building"></i> {{ ev.company.name }}
+                            </div>
+                        {% endif %}
+                        {% if ev.description %}
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">{{ ev.description|truncatewords:22 }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: 0.86rem;">
+                <i class="fa-solid fa-calendar-plus" style="font-size: 1.8rem; display: block; margin-bottom: 0.5rem; color: var(--peach);"></i>
+                No CompanyEvent drive dates linked yet for this candidate.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
 <h2 style="font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
-    <i class="fa-solid fa-building-circle-check" style="color: var(--primary-wine);"></i> All Companies Interviewed At & Round Details
+    <i class="fa-solid fa-building-circle-check" style="color: var(--primary-wine);"></i> All Companies Interviewed At &amp; Round Details
 </h2>
 
 <div class="glass-panel" style="padding: 0; overflow: hidden;">
@@ -127,4 +268,98 @@
         </table>
     </div>
 </div>
+
+{% if is_db %}
+<!-- Telecalling Call History & Follow-Up Outcomes -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+    <h2 style="font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--text-primary);">
+        <i class="fa-solid fa-headset" style="color: var(--secondary-plum);"></i> Telecalling Call History &amp; Outcomes ({{ candidate_calls|length }})
+    </h2>
+    <a href="{% url 'call_recordings_hub' %}?q={{ contact_number|default:student_name|urlencode }}" class="btn-lmt btn-secondary-glass" style="padding: 0.4rem 0.9rem; font-size: 0.82rem;">
+        Open in Call Recordings Center <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+    </a>
+</div>
+
+<div class="glass-panel" style="padding: 0; overflow: hidden;">
+    <div class="table-container" style="border: none;">
+        <table class="lmt-table">
+            <thead>
+                <tr>
+                    <th style="background: #FAFAFA;">Call Time &amp; Telecaller</th>
+                    <th style="background: #FAFAFA;">Type &amp; Duration</th>
+                    <th style="background: #FAFAFA;">Audio</th>
+                    <th style="background: #FAFAFA;">Outcome Tag &amp; Next Follow-Up</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for call in candidate_calls %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 700; color: var(--text-primary);">{{ call.telecaller_name }}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">{{ call.call_timestamp|date:"M d, Y h:i A" }} · {{ call.phone_number }}</div>
+                        </td>
+                        <td>
+                            <span class="badge-status {% if call.call_type == 'INCOMING' %}badge-success{% elif call.call_type == 'MISSED' %}badge-warning{% else %}badge-info{% endif %}" style="font-size: 0.72rem;">
+                                {{ call.get_call_type_display }}
+                            </span>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;">{{ call.duration_seconds }}s</div>
+                        </td>
+                        <td>
+                            {% if call.audio_file %}
+                                <audio controls preload="none" style="height: 32px; max-width: 210px;">
+                                    <source src="{{ call.audio_file.url }}">
+                                </audio>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size: 0.8rem;">No Audio</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px;">
+                                {% if call.outcome == 'INTERESTED' %}
+                                    <span class="badge-status badge-success" style="font-size: 0.74rem;"><i class="fa-solid fa-thumbs-up"></i> Interested</span>
+                                {% elif call.outcome == 'CALLBACK_SCHEDULED' %}
+                                    <span class="badge-status badge-info" style="font-size: 0.74rem;"><i class="fa-solid fa-phone-volume"></i> Callback Scheduled</span>
+                                {% elif call.outcome == 'NOT_REACHABLE' %}
+                                    <span class="badge-status badge-danger" style="font-size: 0.74rem;"><i class="fa-solid fa-phone-slash"></i> Not Reachable</span>
+                                {% else %}
+                                    <span class="badge-status badge-warning" style="font-size: 0.74rem;">Untagged</span>
+                                {% endif %}
+                                {% if call.next_follow_up_date %}
+                                    <span class="badge-status {% if call.next_follow_up_date < today %}badge-rose{% else %}badge-purple{% endif %}" style="font-size: 0.73rem;">
+                                        <i class="fa-solid fa-calendar-day"></i> Follow-Up: {{ call.next_follow_up_date|date:"M d, Y" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            {% if call.notes %}
+                                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px;">{{ call.notes }}</div>
+                            {% endif %}
+                            <form method="post" action="{% url 'update_call_outcome' call.id %}" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <input type="hidden" name="student_id" value="{{ student_id }}">
+                                <select name="outcome" class="form-input" style="padding: 0.25rem 0.5rem; font-size: 0.76rem; width: auto;">
+                                    <option value="">-- Tag Outcome --</option>
+                                    {% for code, label in outcome_choices %}
+                                        <option value="{{ code }}" {% if call.outcome == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="date" name="next_follow_up_date" value="{{ call.next_follow_up_date|date:'Y-m-d' }}" class="form-input" style="padding: 0.25rem 0.5rem; font-size: 0.76rem; width: auto;">
+                                <input type="text" name="notes" value="{{ call.notes|default:'' }}" placeholder="Call note..." class="form-input" style="padding: 0.25rem 0.5rem; font-size: 0.76rem; width: 150px;">
+                                <button type="submit" class="btn-lmt btn-plum" style="padding: 0.28rem 0.65rem; font-size: 0.75rem;">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2.25rem; color: var(--text-muted);">
+                            <i class="fa-solid fa-phone-volume" style="font-size: 1.8rem; margin-bottom: 0.5rem; display: block; color: var(--lavender-pink);"></i>
+                            No telecaller call recordings matched to {{ contact_number|default:student_name }} yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

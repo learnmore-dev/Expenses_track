@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Daily Work Reports &amp; Attendance | LMT Portal{% endblock %}
+
+{% block content %}
+<div class="stagger-sections">
+    <!-- HEADER & KPI OVERVIEW -->
+    <div class="glass-panel" style="padding: 1.5rem 1.85rem; margin-bottom: 1.5rem; border-top: 4px solid var(--emerald-green);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--emerald-50); color: var(--emerald-green); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div>
+                    <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-primary); margin: 0 0 0.2rem 0;">
+                        Daily Work Report &amp; Attendance
+                    </h1>
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+                        Check in/out for attendance, log daily tasks, and export formatted daily or monthly Excel reports automatically.
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <span class="badge-status badge-info" style="padding: 6px 12px; font-size: 0.82rem;">
+                    <i class="fa-solid fa-list-check"></i> {{ reports|length }} Task{{ reports|length|pluralize }}
+                </span>
+                <span class="badge-status badge-success" style="padding: 6px 12px; font-size: 0.82rem;">
+                    <i class="fa-solid fa-clock"></i> {{ total_hours|floatformat:2 }} Hrs Logged
+                </span>
+                <a href="{% url 'export_work_reports' %}?period=daily&date={{ date_str }}{% if emp_filter %}&employee={{ emp_filter }}{% endif %}" class="btn-lmt btn-emerald btn-magnetic" style="padding: 0.48rem 0.95rem; font-size: 0.82rem;">
+                    <i class="fa-solid fa-file-excel"></i> Export Daily Excel
+                </a>
+                <a href="{% url 'export_work_reports' %}?period=monthly&month={{ month_str }}{% if emp_filter %}&employee={{ emp_filter }}{% endif %}" class="btn-lmt btn-plum btn-magnetic" style="padding: 0.48rem 0.95rem; font-size: 0.82rem;">
+                    <i class="fa-solid fa-file-excel"></i> Export Monthly Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP GRID: ATTENDANCE CHECK-IN + TASK LOGGER -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; align-items: start; margin-bottom: 1.75rem;">
+        <!-- TODAY'S ATTENDANCE CHECK-IN / CHECK-OUT -->
+        <div class="glass-panel" style="padding: 1.5rem; border-top: 4px solid var(--secondary-plum);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-fingerprint" style="color: var(--secondary-plum);"></i> Today's Attendance ({{ today|date:"d M Y" }})
+                </h2>
+                {% if today_attendance and today_attendance.check_out %}
+                    <span class="badge-status badge-success">Checked Out ({{ today_attendance.worked_hours }}h)</span>
+                {% elif today_attendance and today_attendance.check_in %}
+                    <span class="badge-status badge-info">Checked In</span>
+                {% else %}
+                    <span class="badge-status badge-warning">Not Checked In</span>
+                {% endif %}
+            </div>
+
+            {% if today_attendance %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-bottom: 1.15rem; background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 12px; padding: 0.85rem;">
+                    <div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">CHECK IN</div>
+                        <div style="font-weight: 800; color: var(--text-primary); margin-top: 2px;">{{ today_attendance.check_in|time:"h:i A"|default:"-" }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">CHECK OUT</div>
+                        <div style="font-weight: 800; color: var(--text-primary); margin-top: 2px;">{{ today_attendance.check_out|time:"h:i A"|default:"Pending" }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">MODE</div>
+                        <div style="font-weight: 800; color: var(--secondary-plum); margin-top: 2px;">{{ today_attendance.get_work_mode_display }}</div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'attendance_check_in' %}" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.75rem;">
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Work Mode</label>
+                        <select name="work_mode" class="form-control-lmt">
+                            <option value="OFFICE" {% if today_attendance and today_attendance.work_mode == 'OFFICE' %}selected{% endif %}>Office</option>
+                            <option value="REMOTE" {% if today_attendance and today_attendance.work_mode == 'REMOTE' %}selected{% endif %}>Remote / WFH</option>
+                            <option value="HYBRID" {% if today_attendance and today_attendance.work_mode == 'HYBRID' %}selected{% endif %}>Hybrid</option>
+                            <option value="LEAVE" {% if today_attendance and today_attendance.work_mode == 'LEAVE' %}selected{% endif %}>On Leave</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Attendance Note (Optional)</label>
+                        <input type="text" name="notes" value="{{ today_attendance.notes|default:'' }}" placeholder="e.g. Working from Bengaluru hub" class="form-control-lmt">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="submit" class="btn-lmt btn-emerald btn-magnetic" style="flex: 1;">
+                        <i class="fa-solid fa-right-to-bracket"></i> {% if today_attendance and today_attendance.check_in %}Update Check-In{% else %}Check In Now{% endif %}
+                    </button>
+            </form>
+                    <form method="POST" action="{% url 'attendance_check_out' %}" style="flex: 1;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-lmt btn-wine btn-magnetic" style="width: 100%;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Check Out Now
+                        </button>
+                    </form>
+                </div>
+        </div>
+
+        <!-- LOG DAILY WORK ITEM -->
+        <div class="glass-panel" style="padding: 1.5rem; border-top: 4px solid var(--primary-wine);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-plus-circle" style="color: var(--primary-wine);"></i> Log Task / Work Item
+                </h2>
+                <span id="calcHoursBadge" class="badge-status badge-rose" style="font-size: 0.76rem;">Duration: Auto</span>
+            </div>
+
+            <form method="POST" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem;">
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Date *</label>
+                        {{ form.report_date }}
+                        {{ form.report_date.errors }}
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Project / Module *</label>
+                        {{ form.project_module }}
+                        {{ form.project_module.errors }}
+                    </div>
+                    {% if is_admin %}
+                        <div>
+                            <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Staff Member</label>
+                            <select name="target_user_id" class="form-control-lmt">
+                                {% for su in staff_users %}
+                                    <option value="{{ su.pk }}" {% if su.pk == request.user.pk %}selected{% endif %}>{{ su.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Task / Work Item *</label>
+                        {{ form.task_title }}
+                        {{ form.task_title.errors }}
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Task Type</label>
+                        {{ form.task_type }}
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Priority</label>
+                        {{ form.priority }}
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;">
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Start Time *</label>
+                        {{ form.start_time }}
+                        {{ form.start_time.errors }}
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">End Time *</label>
+                        {{ form.end_time }}
+                        {{ form.end_time.errors }}
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Status</label>
+                        {{ form.status }}
+                    </div>
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Work Done Today / Details *</label>
+                    {{ form.work_done }}
+                    {{ form.work_done.errors }}
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem;">
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Blocker / Dependency</label>
+                        {{ form.blocker }}
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">Next Step / Plan</label>
+                        {{ form.next_step }}
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.3rem;">PR / Reference Link</label>
+                        {{ form.reference_link }}
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-top: 0.25rem;">
+                    <button type="submit" class="btn-lmt btn-wine btn-magnetic" style="padding: 0.6rem 1.45rem;">
+                        <i class="fa-solid fa-check"></i> Save Work Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="glass-panel" style="padding: 1rem 1.4rem; margin-bottom: 1.5rem;">
+        <form method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                <div>
+                    <label style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px;">VIEW PERIOD</label>
+                    <select name="period" class="form-control-lmt" style="min-width: 130px; padding: 0.45rem 0.75rem; font-size: 0.85rem;" onchange="this.form.submit()">
+                        <option value="daily" {% if period == 'daily' %}selected{% endif %}>Daily View</option>
+                        <option value="monthly" {% if period == 'monthly' %}selected{% endif %}>Monthly View</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px;">DAILY DATE</label>
+                    <input type="date" name="date" value="{{ date_str }}" class="form-control-lmt" style="padding: 0.45rem 0.75rem; font-size: 0.85rem;">
+                </div>
+                <div>
+                    <label style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px;">MONTHLY PICKER</label>
+                    <input type="month" name="month" value="{{ month_str }}" class="form-control-lmt" style="padding: 0.45rem 0.75rem; font-size: 0.85rem;">
+                </div>
+                {% if is_admin %}
+                    <div>
+                        <label style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 3px;">EMPLOYEE</label>
+                        <select name="employee" class="form-control-lmt" style="min-width: 150px; padding: 0.45rem 0.75rem; font-size: 0.85rem;">
+                            <option value="">All Employees</option>
+                            {% for su in staff_users %}
+                                <option value="{{ su.pk }}" {% if emp_filter == su.pk|stringformat:"s" %}selected{% endif %}>{{ su.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+                <button type="submit" class="btn-lmt btn-plum" style="padding: 0.48rem 1rem; font-size: 0.84rem;">Apply Filter</button>
+                <a href="{% url 'work_reports_hub' %}" class="btn-lmt btn-secondary-glass" style="padding: 0.48rem 0.85rem; font-size: 0.84rem;">Today</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- WORK REPORTS TABLE -->
+    <div class="glass-panel" style="padding: 1.4rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <h2 style="font-size: 1.12rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-table-list" style="color: var(--secondary-plum);"></i>
+                {% if period == 'monthly' %}Monthly Work Report ({{ month_str }}){% else %}Daily Work Report ({{ date_str }}){% endif %}
+            </h2>
+            <span class="badge-status badge-success">Total: {{ total_hours|floatformat:2 }} hrs ({{ completed_count }} completed)</span>
+        </div>
+
+        <div class="table-container" style="border: 1px solid var(--border-light);">
+            <table class="lmt-table" style="font-size: 0.84rem;">
+                <thead>
+                    <tr>
+                        <th>Date / Staff</th>
+                        <th>Project &amp; Task</th>
+                        <th>Work Done &amp; Next Step</th>
+                        <th>Type / Priority</th>
+                        <th>Timing / Hours</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                        <tr>
+                            <td style="white-space: nowrap;">
+                                <strong>{{ r.report_date|date:"d M Y" }}</strong>
+                                <div style="font-size: 0.74rem; color: var(--text-muted);">{{ r.day_name }} &bull; {{ r.user.username }}</div>
+                            </td>
+                            <td>
+                                <span style="font-size: 0.74rem; font-weight: 700; color: var(--secondary-plum);">{{ r.project_module }}</span>
+                                <div style="font-weight: 700; color: var(--text-primary);">{{ r.task_title }}</div>
+                                {% if r.reference_link %}<div style="font-size: 0.74rem; color: var(--text-muted);">Ref: {{ r.reference_link }}</div>{% endif %}
+                            </td>
+                            <td style="max-width: 310px;">
+                                <div>{{ r.work_done }}</div>
+                                {% if r.blocker and r.blocker != 'None' %}
+                                    <div style="font-size: 0.74rem; color: #BE123C; margin-top: 2px;">Blocker: {{ r.blocker }}</div>
+                                {% endif %}
+                                {% if r.next_step %}
+                                    <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Next: {{ r.next_step }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge-status badge-info" style="font-size: 0.72rem;">{{ r.task_type }}</span>
+                                <div style="margin-top: 4px;">
+                                    <span class="badge-status {% if r.priority == 'High' or r.priority == 'Critical' %}badge-rose{% elif r.priority == 'Medium' %}badge-gold{% else %}badge-success{% endif %}" style="font-size: 0.7rem;">
+                                        {{ r.priority }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <div>{{ r.start_time|time:"h:i A" }} – {{ r.end_time|time:"h:i A" }}</div>
+                                <strong>{{ r.hours_spent }} hrs</strong>
+                            </td>
+                            <td>
+                                <span class="badge-status {% if r.status == 'Completed' %}badge-success{% elif r.status == 'Blocked' %}badge-error{% else %}badge-warning{% endif %}" style="font-size: 0.74rem;">
+                                    {{ r.status }}
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                {% if r.user_id == request.user.pk or is_admin %}
+                                    <form method="POST" action="{% url 'delete_work_report' r.pk %}" style="display: inline;" onsubmit="return confirm('Delete task {{ r.task_title }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-lmt btn-danger-soft" style="padding: 0.28rem 0.55rem; font-size: 0.76rem;">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                                No work report tasks logged for this period yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ATTENDANCE LOG TABLE -->
+    <div class="glass-panel" style="padding: 1.4rem;">
+        <h2 style="font-size: 1.08rem; font-weight: 800; margin: 0 0 0.9rem 0; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: var(--emerald-green);"></i>
+            Attendance Log ({% if period == 'monthly' %}{{ month_str }}{% else %}{{ date_str }}{% endif %})
+        </h2>
+        <div class="table-container" style="border: 1px solid var(--border-light);">
+            <table class="lmt-table" style="font-size: 0.84rem;">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Employee</th>
+                        <th>Work Mode</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Worked Hours</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in attendance_logs %}
+                        <tr>
+                            <td>{{ att.work_date|date:"d M Y" }}</td>
+                            <td><strong>{{ att.user.username }}</strong></td>
+                            <td><span class="badge-status badge-info">{{ att.get_work_mode_display }}</span></td>
+                            <td>{{ att.check_in|time:"h:i A"|default:"-" }}</td>
+                            <td>{{ att.check_out|time:"h:i A"|default:"Active" }}</td>
+                            <td><strong>{{ att.worked_hours }} hrs</strong></td>
+                            <td style="color: var(--text-secondary);">{{ att.notes|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No attendance check-ins recorded for this period.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const startEl = document.getElementById('id_start_time');
+    const endEl = document.getElementById('id_end_time');
+    const badge = document.getElementById('calcHoursBadge');
+    if (!startEl || !endEl || !badge) return;
+
+    function refreshHours() {
+        if (!startEl.value || !endEl.value) {
+            badge.textContent = 'Duration: Auto';
+            return;
+        }
+        const [sh, sm] = startEl.value.split(':').map(Number);
+        const [eh, em] = endEl.value.split(':').map(Number);
+        const diffMin = (eh * 60 + em) - (sh * 60 + sm);
+        if (diffMin <= 0) {
+            badge.textContent = 'End must exceed Start';
+        } else {
+            badge.textContent = (diffMin / 60).toFixed(2) + ' hrs';
+        }
+    }
+    startEl.addEventListener('change', refreshHours);
+    endEl.addEventListener('change', refreshHours);
+    refreshHours();
+})();
+</script>
+{% endblock %}

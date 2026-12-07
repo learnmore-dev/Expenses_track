@@ -37,6 +37,9 @@
                         <td>{{ employee.date_of_joining|date:"d-m-Y" }}</td>
                         <td>
                             <div style="display: flex; gap: 0.5rem;">
+                                {% if request.session.is_faculty %}
+                                    <a href="{% url 'employee_360_by_docgen' emp_pk=employee.pk %}" class="btn btn-sm btn-secondary" style="color: #059669; border-color: #A7F3D0;">360° Profile</a>
+                                {% endif %}
                                 <a href="{% url 'employee_edit' employee.pk %}" class="btn btn-sm btn-secondary">Edit</a>
                                 <a href="{% url 'employee_delete' employee.pk %}" class="btn btn-sm btn-danger">Delete</a>
                             </div>

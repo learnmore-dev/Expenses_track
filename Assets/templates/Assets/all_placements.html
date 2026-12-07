@@ -49,7 +49,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             {% for company in companies %}
-                <a href="?company={{ company }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                <a href="?company={{ company }}{% if selected_stage and selected_stage != 'ALL' %}&stage={{ selected_stage }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
                    class="btn-lmt {% if company == selected_company or not selected_company and company == 'ALL' %}btn-wine{% else %}btn-secondary-glass{% endif %}"
                    style="padding: 0.4rem 0.95rem; font-size: 0.84rem; border-radius: var(--radius-full);">
                     {{ company }}
@@ -67,10 +67,132 @@
             {% if selected_company %}
                 <input type="hidden" name="company" value="{{ selected_company }}">
             {% endif %}
+            {% if selected_stage and selected_stage != 'ALL' %}
+                <input type="hidden" name="stage" value="{{ selected_stage }}">
+            {% endif %}
             <button type="submit" class="btn-lmt btn-wine" style="padding: 0.5rem 1rem;">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
         </form>
+    </div>
+
+    <!-- Visual Interview Stage Pipeline Filter Strip -->
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px dashed var(--border-light);">
+        <span style="font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px;">
+            <i class="fa-solid fa-diagram-project me-1" style="color: var(--secondary-plum);"></i> Pipeline:
+        </span>
+        <a href="?stage=ALL{% if selected_company %}&company={{ selected_company }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="btn-lmt {% if selected_stage == 'ALL' or not selected_stage %}btn-plum{% else %}btn-secondary-glass{% endif %}"
+           style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-full);">
+            All ({{ pipeline_counts.ALL }})
+        </a>
+        <a href="?stage=SHORTLISTED{% if selected_company %}&company={{ selected_company }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="btn-lmt {% if selected_stage == 'SHORTLISTED' %}btn-plum{% else %}btn-secondary-glass{% endif %}"
+           style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-full);">
+            1. Shortlisted ({{ pipeline_counts.SHORTLISTED }})
+        </a>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">→</span>
+        <a href="?stage=R1{% if selected_company %}&company={{ selected_company }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="btn-lmt {% if selected_stage == 'R1' %}btn-plum{% else %}btn-secondary-glass{% endif %}"
+           style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-full);">
+            2. R1 ({{ pipeline_counts.R1 }})
+        </a>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">→</span>
+        <a href="?stage=R2{% if selected_company %}&company={{ selected_company }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="btn-lmt {% if selected_stage == 'R2' %}btn-plum{% else %}btn-secondary-glass{% endif %}"
+           style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-full);">
+            3. R2 ({{ pipeline_counts.R2 }})
+        </a>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">→</span>
+        <a href="?stage=FINAL{% if selected_company %}&company={{ selected_company }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="btn-lmt {% if selected_stage == 'FINAL' %}btn-plum{% else %}btn-secondary-glass{% endif %}"
+           style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-full);">
+            4. Final ({{ pipeline_counts.FINAL }})
+        </a>
+        <span style="color: var(--text-muted); font-size: 0.75rem;">→</span>
+        <a href="?stage=PLACED{% if selected_company %}&company={{ selected_company }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="btn-lmt {% if selected_stage == 'PLACED' %}btn-emerald{% else %}btn-secondary-glass{% endif %}"
+           style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-full);">
+            5. Placed ({{ pipeline_counts.PLACED }})
+        </a>
+        <a href="?stage=FOLLOWUP{% if selected_company %}&company={{ selected_company }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="btn-lmt {% if selected_stage == 'FOLLOWUP' %}btn-wine{% else %}btn-secondary-glass{% endif %}"
+           style="padding: 0.3rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-full); margin-left: auto; border-color: #FDE68A; color: #92400E;">
+            <i class="fa-solid fa-bell"></i> Follow-Ups ({{ pipeline_counts.FOLLOWUP }})
+        </a>
+    </div>
+</div>
+
+<!-- Upcoming Drives (CompanyEvent) & Follow-Up Reminders -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-bottom: 1.75rem;">
+    <div class="glass-panel" style="padding: 1.2rem 1.4rem; border-left: 4px solid var(--secondary-plum);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+            <h3 style="font-size: 0.98rem; font-weight: 800; margin: 0; color: var(--text-primary);">
+                <i class="fa-solid fa-calendar-day me-1" style="color: var(--secondary-plum);"></i> Upcoming Drives (Company Events)
+            </h3>
+            {% if can_manage_events %}
+                <a href="{% url 'manage_events' %}" style="font-size: 0.78rem; font-weight: 700; color: var(--secondary-plum);">+ Schedule Drive</a>
+            {% else %}
+                <a href="{% url 'student_events' %}" style="font-size: 0.78rem; font-weight: 700; color: var(--secondary-plum);">All Events</a>
+            {% endif %}
+        </div>
+        {% if upcoming_drives %}
+            <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+                {% for ev in upcoming_drives %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0.5rem 0.75rem; background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 10px;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary);">{{ ev.title }}</div>
+                            {% if ev.company %}
+                                <div style="font-size: 0.75rem; color: var(--secondary-plum); font-weight: 600;">
+                                    <i class="fa-solid fa-building"></i> {{ ev.company.name }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <span class="badge-status badge-purple" style="font-size: 0.74rem; white-space: nowrap;">
+                            <i class="fa-solid fa-calendar"></i> {{ ev.event_date|date:"M d, Y" }}
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="font-size: 0.84rem; color: var(--text-muted); padding: 0.5rem 0;">
+                {% if can_manage_events %}
+                    No upcoming dated placement drives scheduled. Link dates in <a href="{% url 'manage_events' %}" style="color: var(--secondary-plum); font-weight: 700;">Company Events</a>.
+                {% else %}
+                    No upcoming dated placement drives scheduled. View announcements in <a href="{% url 'student_events' %}" style="color: var(--secondary-plum); font-weight: 700;">Events Gallery</a>.
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="glass-panel" style="padding: 1.2rem 1.4rem; border-left: 4px solid #D97706;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+            <h3 style="font-size: 0.98rem; font-weight: 800; margin: 0; color: var(--text-primary);">
+                <i class="fa-solid fa-bell me-1" style="color: #D97706;"></i> Follow-Up Reminders (Due / Upcoming)
+            </h3>
+            <span style="font-size: 0.75rem; font-weight: 700; color: #92400E;">Next 7 Days</span>
+        </div>
+        {% if due_followups %}
+            <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+                {% for fu in due_followups %}
+                    <a href="{% url 'placement_detail' fu.student_id %}" style="text-decoration: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0.5rem 0.75rem; background: {% if fu.is_overdue %}#FFF1F2{% else %}#FFFBEB{% endif %}; border: 1px solid {% if fu.is_overdue %}#FECDD3{% else %}#FDE68A{% endif %}; border-radius: 10px;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary);">
+                                {{ fu.name }} {% if fu.company %}<span style="color: var(--text-muted); font-weight: 500;">· {{ fu.company }}</span>{% endif %}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ fu.note }}</div>
+                        </div>
+                        <span class="badge-status {% if fu.is_overdue %}badge-rose{% else %}badge-warning{% endif %}" style="font-size: 0.74rem; white-space: nowrap;">
+                            {% if fu.is_overdue %}Overdue{% elif fu.is_today %}Today{% else %}{{ fu.date|date:"M d" }}{% endif %}
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="font-size: 0.84rem; color: var(--text-muted); padding: 0.5rem 0;">
+                No follow-ups due in the next 7 days. Set reminders on candidate profiles or telecaller call outcomes.
+            </div>
+        {% endif %}
     </div>
 </div>
 
@@ -83,8 +205,8 @@
                     <th style="width: 50px; background: #FAFAFA;">#</th>
                     <th style="background: #FAFAFA;">Candidate Name</th>
                     <th style="background: #FAFAFA;">Interviewed Companies</th>
-                    <th style="background: #FAFAFA;">Interviews Attended</th>
-                    <th style="background: #FAFAFA;">Placed Company</th>
+                    <th style="background: #FAFAFA;">Pipeline Stage</th>
+                    <th style="background: #FAFAFA;">Drive &amp; Follow-Up</th>
                     <th style="background: #FAFAFA;">Overall Status</th>
                     <th style="text-align: right; background: #FAFAFA;">Actions</th>
                 </tr>
@@ -117,22 +239,39 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="badge-status badge-rose">
-                                    <i class="fa-solid fa-user-check"></i> {{ student.total_interviews }} Interview{{ student.total_interviews|pluralize }}
-                                </span>
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        {% for st_code, st_label in pipeline_stages %}
+                                            <span title="{{ st_label }}" style="width: 18px; height: 6px; border-radius: 99px; background: {% if forloop.counter0 <= student.stage_index %}{% if student.stage == 'PLACED' %}#10B981{% else %}var(--primary-wine){% endif %}{% else %}#E5E7EB{% endif %};"></span>
+                                        {% endfor %}
+                                    </div>
+                                    <span style="font-size: 0.76rem; font-weight: 700; color: {% if student.stage == 'PLACED' %}var(--emerald-green){% else %}var(--text-primary){% endif %};">
+                                        {{ student.stage_label }}
+                                        <span style="color: var(--text-muted); font-weight: 500;">· {{ student.total_interviews }} int.</span>
+                                    </span>
+                                </div>
                             </td>
                             <td>
-                                {% if student.placed_companies %}
-                                    {% for pcomp in student.placed_companies %}
-                                        <span class="badge-status badge-success" style="font-size: 0.775rem;">
-                                            <i class="fa-solid fa-trophy"></i> {{ pcomp }}
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    {% if student.next_drive %}
+                                        <span class="badge-status badge-purple" style="font-size: 0.72rem; width: fit-content;">
+                                            <i class="fa-solid fa-calendar-check"></i> {{ student.next_drive.event_date|date:"M d"|default:student.next_drive.title }}
                                         </span>
-                                    {% endfor %}
-                                {% else %}
-                                    <span class="badge-status badge-warning" style="font-size: 0.775rem;">
-                                        <i class="fa-solid fa-clock"></i> Not Placed Yet
-                                    </span>
-                                {% endif %}
+                                    {% endif %}
+                                    {% if student.next_follow_up %}
+                                        <span class="badge-status {% if student.next_follow_up < today %}badge-rose{% else %}badge-warning{% endif %}" style="font-size: 0.72rem; width: fit-content;">
+                                            <i class="fa-solid fa-bell"></i> {{ student.next_follow_up|date:"M d" }}
+                                        </span>
+                                    {% endif %}
+                                    {% if student.latest_call and student.latest_call.outcome %}
+                                        <span class="badge-status {% if student.latest_call.outcome == 'INTERESTED' %}badge-success{% elif student.latest_call.outcome == 'CALLBACK_SCHEDULED' %}badge-info{% else %}badge-danger{% endif %}" style="font-size: 0.71rem; width: fit-content;">
+                                            <i class="fa-solid fa-headset"></i> {{ student.latest_call.get_outcome_display }}
+                                        </span>
+                                    {% endif %}
+                                    {% if not student.next_drive and not student.next_follow_up and not student.latest_call.outcome %}
+                                        <span style="color: var(--text-muted); font-size: 0.78rem;">No upcoming reminder</span>
+                                    {% endif %}
+                                </div>
                             </td>
                             <td>
                                 {% if "Placed" in student.final_status %}
@@ -146,6 +285,20 @@
                             <td style="text-align: right; white-space: nowrap;">
                                 <a href="{% url 'placement_detail' student.id %}{% if search_query %}?search={{ search_query }}{% endif %}" class="btn-lmt btn-secondary-glass" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-right: 2px;">
                                     View All Details <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem; margin-left: 2px;"></i>
+                                </a>
+
+                                <a href="{% url 'offer_letter_create' %}{% if student.is_db %}?student_id={{ student.id }}{% else %}?name={{ student.name|urlencode }}&email={{ student.email|urlencode }}&domain={{ student.course|urlencode }}&company={{ student.primary_company|urlencode }}{% endif %}"
+                                    class="btn-lmt btn-secondary-glass"
+                                    style="padding: 0.35rem 0.65rem; font-size: 0.78rem; color: #6D28D9; border-color: #DDD6FE; margin-right: 2px;"
+                                    data-tooltip="Auto-fill Offer Letter">
+                                    <i class="fa-solid fa-file-contract"></i> Offer
+                                </a>
+
+                                <a href="{% url 'internship_create' %}{% if student.is_db %}?student_id={{ student.id }}{% else %}?name={{ student.name|urlencode }}&email={{ student.email|urlencode }}&domain={{ student.course|urlencode }}&company={{ student.primary_company|urlencode }}{% endif %}"
+                                    class="btn-lmt btn-secondary-glass"
+                                    style="padding: 0.35rem 0.65rem; font-size: 0.78rem; color: #059669; border-color: #A7F3D0; margin-right: 2px;"
+                                    data-tooltip="Auto-fill Internship Certificate">
+                                    <i class="fa-solid fa-award"></i> Cert
                                 </a>
 
                                 {% if request.session.is_faculty and student.is_db %}

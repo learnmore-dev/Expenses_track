@@ -100,6 +100,47 @@
         </div>
 
         <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 8px;">
+                <h2 style="margin: 0;"><i class="fa-solid fa-user-graduate" style="color: #059669; margin-right: 6px;"></i> Placed Students ({{ placed_students_count }})</h2>
+                <a href="{% url 'placements' %}" style="font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: 700;">View All Placements →</a>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Placed Student</th>
+                            <th>Company</th>
+                            <th>Course / Domain</th>
+                            <th>Quick Generate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stu in placed_students %}
+                        <tr>
+                            <td>
+                                <strong>{{ stu.shortlisted_candidate_name }}</strong>
+                                <div style="font-size: 0.76rem; color: var(--text-muted);">{{ stu.email_id }}</div>
+                            </td>
+                            <td>{{ stu.company.name|default:"-" }}</td>
+                            <td>{{ stu.course_undergone_in_learnmore_technologies|default:"-" }}</td>
+                            <td style="white-space: nowrap;">
+                                <div style="display: flex; gap: 6px;">
+                                    <a href="{% url 'offer_letter_create' %}?student_id={{ stu.pk }}" class="btn btn-sm btn-primary">Offer Letter</a>
+                                    <a href="{% url 'internship_create' %}?student_id={{ stu.pk }}" class="btn btn-sm btn-secondary">Internship Cert</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-secondary);">No placed students recorded yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
             <h2>Recent Payslips</h2>
             <div class="table-responsive">
                 <table>

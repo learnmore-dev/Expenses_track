@@ -481,6 +481,27 @@
             <a href="{% url 'offer_letter_create' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="padding: 0.55rem 0.9rem;">+ Offer</a>
         </div>
     </div>
+
+    <!-- Daily Work Reports & Attendance -->
+    <div class="feature-card tilt-card-3d op-card-mint" style="border-top: 4px solid var(--emerald-green);">
+        <div class="card-spotlight" aria-hidden="true"></div>
+        <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                <div class="card-icon" style="margin-bottom: 0; background: var(--emerald-50); color: var(--emerald-green);">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <span class="badge-status badge-success">Attendance &amp; Logs</span>
+            </div>
+            <h3 style="font-size: 1.12rem; margin-bottom: 0.4rem; color: var(--text-primary);">Daily Work Reports</h3>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1.25rem;">
+                Track team check-in/out attendance, daily logged tasks, and export daily or monthly Excel sheets.
+            </p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <a href="{% url 'work_reports_hub' %}" class="btn-lmt btn-emerald btn-magnetic" style="flex: 1;">Open Tracker</a>
+            <a href="{% url 'export_work_reports' %}?period=daily" class="btn-lmt btn-secondary-glass btn-magnetic" style="padding: 0.55rem 0.9rem;">Excel</a>
+        </div>
+    </div>
 </div>
 </section>
 
