@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth import login as auth_login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.http import HttpResponse
 from django.conf import settings
 from django.contrib import messages
@@ -47,6 +48,43 @@ def index(request):
         return redirect('home')
     else:
         return redirect('login')
+
+
+def portal_login(request):
+    """Handle login with explicit Employee and Admin login modes."""
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    raw_type = (request.POST.get('login_type') if request.method == 'POST' else request.GET.get('type')) or 'employee'
+    login_type = 'admin' if raw_type.strip().lower() == 'admin' else 'employee'
+    next_url = request.POST.get('next') or request.GET.get('next') or ''
+
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            user_role = user.profile.role.strip().lower() if (hasattr(user, 'profile') and user.profile.role) else ''
+            is_admin = user.is_superuser or (user_role == 'admin')
+
+            if login_type == 'admin' and not is_admin:
+                form.add_error(None, "This account does not have Admin privileges. Please switch to Employee Login.")
+            else:
+                auth_login(request, user)
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    return redirect(next_url)
+                return redirect('admin_dashboard' if (login_type == 'admin' and is_admin) else 'home')
+    else:
+        form = AuthenticationForm(request)
+
+    return render(request, 'Assets/login.html', {
+        'form': form,
+        'next': next_url,
+        'login_type': login_type,
+    })
 
 
 def register(request):
@@ -212,8 +250,7 @@ def add_asset(request, asset_type):
 
 @login_required
 def registered_assets(request):
-    user_role = request.user.profile.role.lower() if (hasattr(request.user, 'profile') and request.user.profile.role) else ''
-    is_admin = request.user.is_superuser or (user_role == 'admin')
+    is_admin = _is_portal_admin(request)
     if is_admin:
         assets = Asset.objects.all().order_by('-id')
     else:
@@ -947,12 +984,13 @@ def reject_expense(request, pk):
 
 @login_required
 def expense_registered(request):
-    user_role = request.user.profile.role.lower() if (hasattr(request.user, 'profile') and request.user.profile.role) else ''
-    is_admin = request.user.is_superuser or (user_role == 'admin')
+    is_admin = _is_portal_admin(request)
     if is_admin:
         expenses = Expense.objects.all().order_by('-date', '-time')
     else:
-        expenses = Expense.objects.filter(created_by=request.user).order_by('-date', '-time')
+        expenses = Expense.objects.filter(
+            Q(created_by=request.user) | Q(created_by__isnull=True, name__iexact=request.user.username)
+        ).order_by('-date', '-time')
     return render(request, 'Assets/expense_registered.html', {'expenses': expenses, 'is_admin': is_admin})
 
 

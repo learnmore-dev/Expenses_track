@@ -153,32 +153,51 @@
 .doc-sign-container {
     display: flex;
     justify-content: space-between;
-    margin-top: 3rem;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-top: 2.5rem;
     page-break-inside: avoid;
 }
 
 .doc-signature {
-    width: 250px;
+    width: 260px;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.doc-signature::before {
+    content: "";
+    display: block;
+}
+
+.signature-slot {
+    height: 82px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-bottom: 6px;
 }
 
 .signature-line {
     border-top: 1px solid #4b5563;
-    margin-top: 3.5rem;
-    padding-top: 0.25rem;
+    margin-top: 0;
+    padding-top: 0.45rem;
     font-size: 10pt;
     color: #374151;
 }
 
 .signature-pic {
-    height: 75px;
+    display: block;
+    height: 74px;
     width: auto;
-    position: absolute;
-    bottom: 25px;
-    left: 20px;
+    max-width: 210px;
+    object-fit: contain;
+    object-position: left bottom;
+    margin-left: 4px;
     mix-blend-mode: multiply;
-    filter: contrast(180%) brightness(140%);
-    z-index: 10;
+    filter: contrast(160%) brightness(120%);
     pointer-events: none;
 }
 
@@ -186,13 +205,10 @@
     font-family: 'Brush Script MT', cursive, Georgia, serif;
     font-size: 24pt;
     color: #1e3a8a;
-    line-height: 1;
-    position: absolute;
-    bottom: 35px;
-    left: 20px;
+    line-height: 1.1;
+    margin-left: 4px;
     transform: rotate(-4deg);
     display: inline-block;
-    z-index: 10;
 }
 
 /* Page footer text */

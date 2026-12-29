@@ -53,8 +53,14 @@ class Employee(models.Model):
         return f"{self.name} ({self.employee_id})"
 
 class OfferLetter(models.Model):
+    OFFER_TYPE_CHOICES = [
+        ('INTERNSHIP', 'Internship Offer Letter'),
+        ('FULL_TIME', 'Full-Time Offer Letter'),
+    ]
+
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="offer_letters")
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="offer_letters")
+    offer_type = models.CharField(max_length=20, choices=OFFER_TYPE_CHOICES, default='FULL_TIME')
     letter_date = models.DateField(default=timezone.now)
     start_date = models.DateField(default=timezone.now)
     monthly_basic = models.DecimalField(max_digits=12, decimal_places=2, help_text="Monthly Basic Salary")

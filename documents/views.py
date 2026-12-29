@@ -239,19 +239,29 @@ def offer_letter_create(request):
                 post_data['employee'] = str(emp.pk)
 
         form = OfferLetterForm(post_data)
+        if not post_data.get('employee') and not post_data.get('create_candidate_name', '').strip():
+            form.fields['employee'].required = True
         if form.is_valid():
             offer = form.save()
             messages.success(request, "Offer letter generated successfully!")
             return redirect('offer_letter_detail', pk=offer.pk)
     else:
         initial = {}
+        req_type = (request.GET.get('type') or '').strip().lower()
+        if req_type == 'internship':
+            initial['offer_type'] = 'INTERNSHIP'
+            initial['monthly_basic'] = 10000
+            initial['monthly_pt'] = 0
+            initial['probation_months'] = 6
+            initial['service_agreement_months'] = 12
+        elif req_type in ('full_time', 'fulltime', 'full-time'):
+            initial['offer_type'] = 'FULL_TIME'
         if prefill['company']:
             initial['company'] = prefill['company'].pk
         if prefill['employee']:
             initial['employee'] = prefill['employee'].pk
         form = OfferLetterForm(initial=initial)
-        if prefill['has_prefill'] and not prefill['employee']:
-            form.fields['employee'].required = False
+        form.fields['employee'].required = False
 
     placed_students = PlacementStudent.objects.select_related('company').filter(final_round=True).order_by('-id')
     other_candidates = PlacementStudent.objects.select_related('company').filter(final_round=False).order_by('-id')[:30]

@@ -52,80 +52,80 @@
                             <i class="fa-solid fa-gauge-high sb-icon-admin"></i>
                             <span>Admin Dashboard</span>
                         </a>
-                    {% endif %}
 
-                    <a href="{% url 'placements' %}" data-tooltip="Placements" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'placements' or request.resolver_match.url_name == 'add_student' or request.resolver_match.url_name == 'edit_student' or request.resolver_match.url_name == 'delete_student' or request.resolver_match.url_name == 'upload_students' or request.resolver_match.url_name == 'placement_detail' or request.resolver_match.url_name == 'manage_companies' %}active{% endif %}">
-                        <i class="fa-solid fa-briefcase sb-icon-placements"></i>
-                        <span>Placements</span>
-                    </a>
+                        <a href="{% url 'placements' %}" data-tooltip="Placements" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'placements' or request.resolver_match.url_name == 'add_student' or request.resolver_match.url_name == 'edit_student' or request.resolver_match.url_name == 'delete_student' or request.resolver_match.url_name == 'upload_students' or request.resolver_match.url_name == 'placement_detail' or request.resolver_match.url_name == 'manage_companies' %}active{% endif %}">
+                            <i class="fa-solid fa-briefcase sb-icon-placements"></i>
+                            <span>Placements</span>
+                        </a>
+                    {% endif %}
 
                     <a href="{% url 'registered_assets' %}" data-tooltip="Assets" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'registered_assets' or request.resolver_match.url_name == 'edit_asset' or request.resolver_match.url_name == 'delete_asset' %}active{% endif %}">
                         <i class="fa-solid fa-boxes-stacked sb-icon-assets"></i>
                         <span>Assets</span>
                     </a>
 
-                    <a href="{% url 'expense_registered' %}" data-tooltip="Expense Logs" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'expense_registered' or request.resolver_match.url_name == 'expense_update' %}active{% endif %}">
+                    <a href="{% url 'expense_registered' %}" data-tooltip="Expense Logs" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'expense_registered' or request.resolver_match.url_name == 'expense_update' or request.resolver_match.url_name == 'expense_tracker' %}active{% endif %}">
                         <i class="fa-solid fa-receipt sb-icon-expenses"></i>
                         <span>Expense Logs</span>
                     </a>
 
-                    <a href="{% url 'call_recordings_hub' %}" data-tooltip="Call Recordings" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'call_recordings_hub' %}active{% endif %}">
-                        <i class="fa-solid fa-headset sb-icon-calls"></i>
-                        <span>Call Recordings</span>
-                    </a>
+                    {% if request.session.is_faculty or is_portal_admin %}
+                        <a href="{% url 'call_recordings_hub' %}" data-tooltip="Call Recordings" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'call_recordings_hub' %}active{% endif %}">
+                            <i class="fa-solid fa-headset sb-icon-calls"></i>
+                            <span>Call Recordings</span>
+                        </a>
 
-                    <a href="{% url 'work_reports_hub' %}" data-tooltip="Daily Reports &amp; Attendance" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'work_reports_hub' %}active{% endif %}">
-                        <i class="fa-solid fa-calendar-check" style="color: #059669;"></i>
-                        <span>Daily Reports</span>
-                    </a>
+                        <a href="{% url 'work_reports_hub' %}" data-tooltip="Daily Reports &amp; Attendance" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'work_reports_hub' %}active{% endif %}">
+                            <i class="fa-solid fa-calendar-check" style="color: #059669;"></i>
+                            <span>Daily Reports</span>
+                        </a>
 
-                    <!-- Document Studio Submenu -->
-                    <div class="lmt-sidebar-group {% if '/docgen/' in request.path %}open{% endif %}">
-                        <button type="button" data-tooltip="Document Studio" class="lmt-sidebar-link {% if '/docgen/' in request.path %}active{% endif %}" onclick="toggleSidebarGroup(this)">
-                            <i class="fa-solid fa-file-signature" style="color: #6D28D9;"></i>
-                            <span>Document Studio</span>
-                            <i class="fa-solid fa-chevron-down lmt-chevron"></i>
-                        </button>
-                        <div class="lmt-sidebar-submenu">
-                            <a href="{% url 'docgen_dashboard' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-table-cells-large"></i> Studio Overview</a>
-                            <a href="{% url 'offer_letter_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-file-contract"></i> Offer Letters</a>
-                            <a href="{% url 'internship_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-award"></i> Internship Certs</a>
-                            <a href="{% url 'payslip_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-money-check-dollar"></i> Payslips</a>
-                            <a href="{% url 'employee_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-id-badge"></i> Staff Directory</a>
-                            <a href="{% url 'company_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-building"></i> Entities</a>
+                        <!-- Document Studio Submenu -->
+                        <div class="lmt-sidebar-group {% if '/docgen/' in request.path %}open{% endif %}">
+                            <button type="button" data-tooltip="Document Studio" class="lmt-sidebar-link {% if '/docgen/' in request.path %}active{% endif %}" onclick="toggleSidebarGroup(this)">
+                                <i class="fa-solid fa-file-signature" style="color: #6D28D9;"></i>
+                                <span>Document Studio</span>
+                                <i class="fa-solid fa-chevron-down lmt-chevron"></i>
+                            </button>
+                            <div class="lmt-sidebar-submenu">
+                                <a href="{% url 'docgen_dashboard' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-table-cells-large"></i> Studio Overview</a>
+                                <a href="{% url 'offer_letter_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-file-contract"></i> Offer Letters</a>
+                                <a href="{% url 'internship_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-award"></i> Internship Certs</a>
+                                <a href="{% url 'payslip_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-money-check-dollar"></i> Payslips</a>
+                                <a href="{% url 'employee_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-id-badge"></i> Staff Directory</a>
+                                <a href="{% url 'company_list' %}" class="lmt-sidebar-sublink"><i class="fa-solid fa-building"></i> Entities</a>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Portals Submenu -->
-                    <div class="lmt-sidebar-label">Resources & Portals</div>
+                        <!-- Portals Submenu -->
+                        <div class="lmt-sidebar-label">Resources & Portals</div>
 
-                    <div class="lmt-sidebar-group {% if request.resolver_match.url_name == 'manage_portals' %}open{% endif %}">
-                        <button type="button" data-tooltip="Portals" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'manage_portals' %}active{% endif %}" onclick="toggleSidebarGroup(this)">
-                            <i class="fa-solid fa-globe sb-icon-portals"></i>
-                            <span>Portals</span>
-                            <i class="fa-solid fa-chevron-down lmt-chevron"></i>
-                        </button>
-                        <div class="lmt-sidebar-submenu">
-                            {% for plink in nav_portal_links %}
-                                <a href="{{ plink.url }}" target="_blank" class="lmt-sidebar-sublink">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                    <span>{{ plink.title }}</span>
-                                </a>
-                            {% empty %}
-                                <a href="https://learnmoretechnologies.in/" target="_blank" class="lmt-sidebar-sublink">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                    <span>LearnMore Website</span>
-                                </a>
-                            {% endfor %}
+                        <div class="lmt-sidebar-group {% if request.resolver_match.url_name == 'manage_portals' %}open{% endif %}">
+                            <button type="button" data-tooltip="Portals" class="lmt-sidebar-link {% if request.resolver_match.url_name == 'manage_portals' %}active{% endif %}" onclick="toggleSidebarGroup(this)">
+                                <i class="fa-solid fa-globe sb-icon-portals"></i>
+                                <span>Portals</span>
+                                <i class="fa-solid fa-chevron-down lmt-chevron"></i>
+                            </button>
+                            <div class="lmt-sidebar-submenu">
+                                {% for plink in nav_portal_links %}
+                                    <a href="{{ plink.url }}" target="_blank" class="lmt-sidebar-sublink">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        <span>{{ plink.title }}</span>
+                                    </a>
+                                {% empty %}
+                                    <a href="https://learnmoretechnologies.in/" target="_blank" class="lmt-sidebar-sublink">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        <span>LearnMore Website</span>
+                                    </a>
+                                {% endfor %}
 
-                            {% if request.session.is_faculty or is_portal_admin %}
                                 <a href="{% url 'manage_portals' %}" class="lmt-sidebar-sublink" style="color: var(--primary-wine); font-weight: 700;">
                                     <i class="fa-solid fa-circle-plus"></i>
                                     <span>Manage Portals</span>
                                 </a>
-                            {% endif %}
+                            </div>
                         </div>
-                    </div>
+                    {% endif %}
 
                     {% if request.session.is_faculty or is_portal_admin %}
                         <div class="lmt-sidebar-label">Quick Entry</div>

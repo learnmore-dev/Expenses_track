@@ -35,19 +35,22 @@
             </p>
 
             <div class="hero-cta-row" style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <a href="{% url 'placements' %}" class="btn-lmt btn-magnetic" style="background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF; border-radius: 9999px; padding: 0.62rem 1.35rem; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);">
-                    <i class="fa-solid fa-briefcase"></i> Explore Placements
-                </a>
                 <a href="{% url 'registered_assets' %}" class="btn-lmt btn-magnetic" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; border-radius: 9999px; padding: 0.62rem 1.35rem; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);">
-                    <i class="fa-solid fa-boxes-stacked"></i> Asset Inventory
+                    <i class="fa-solid fa-boxes-stacked"></i> My Assets
                 </a>
-                <a href="{% url 'docgen_dashboard' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
-                    <i class="fa-solid fa-file-signature" style="color: #6D28D9;"></i> Document Studio
+                <a href="{% url 'expense_registered' %}" class="btn-lmt btn-magnetic" style="background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%); color: #1F242D; border-radius: 9999px; padding: 0.62rem 1.35rem; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.24);">
+                    <i class="fa-solid fa-receipt"></i> My Expense Logs
                 </a>
-                <a href="{% url 'work_reports_hub' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
-                    <i class="fa-solid fa-calendar-check" style="color: #059669;"></i> Daily Reports
-                </a>
-                {% if request.session.is_faculty %}
+                {% if request.session.is_faculty or is_portal_admin %}
+                    <a href="{% url 'placements' %}" class="btn-lmt btn-magnetic" style="background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF; border-radius: 9999px; padding: 0.62rem 1.35rem; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);">
+                        <i class="fa-solid fa-briefcase"></i> Explore Placements
+                    </a>
+                    <a href="{% url 'docgen_dashboard' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
+                        <i class="fa-solid fa-file-signature" style="color: #6D28D9;"></i> Document Studio
+                    </a>
+                    <a href="{% url 'work_reports_hub' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
+                        <i class="fa-solid fa-calendar-check" style="color: #059669;"></i> Daily Reports
+                    </a>
                     <a href="{% url 'admin_dashboard' %}" class="btn-lmt btn-secondary-glass btn-magnetic" style="border-radius: 9999px; padding: 0.62rem 1.25rem;">
                         <i class="fa-solid fa-gauge-high" style="color: #7C3AED;"></i> Admin Dashboard
                     </a>
@@ -67,7 +70,7 @@
                 </div>
                 <div class="snapshot-tile snapshot-tile-rose">
                     <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Event Slides</div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #E11D48; margin-top: 2px;">3 Live</div>
+                    <div style="font-size: 1.35rem; font-weight: 800; color: #E11D48; margin-top: 2px;">9 Live</div>
                 </div>
                 <div class="snapshot-tile snapshot-tile-emerald">
                     <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Core Modules</div>
@@ -107,108 +110,137 @@
     </div>
 
     <div class="glass-panel" style="padding: 0.75rem; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.84); backdrop-filter: blur(14px); border-radius: 22px; box-shadow: 0 12px 30px rgba(99, 102, 241, 0.08);" id="eventCarouselContainer">
-        <!-- Event Slide 1 (Graduation & Placement Drive - Indigo/Purple Gradient) -->
+        <!-- Event Slide 1 -->
         <div class="event-slide active" data-index="0" style="display: block; opacity: 1;">
-            <div style="display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.75rem; align-items: center; padding: 2rem 2.25rem; border-radius: 16px; color: #FFFFFF; min-height: 195px; position: relative; overflow: hidden;">
-                <div class="event-slide-bg" style="position: absolute; inset: 0; background: linear-gradient(125deg, #3730A3 0%, #6D28D9 52%, #A78BFA 100%); z-index: 0;"></div>
-                <div style="position: relative; z-index: 2;">
-                    <div class="slide-stagger-1" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; flex-wrap: wrap;">
-                        <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.25);">
-                            <i class="fa-solid fa-star me-1" style="color: #FDE68A;"></i> Event Highlight 1 of 3
-                        </span>
-                        <span style="font-size: 0.78rem; color: rgba(255, 255, 255, 0.88); font-weight: 600;">
-                            <i class="fa-solid fa-award me-1"></i> Award Ceremony
-                        </span>
-                    </div>
-
-                    <h3 class="slide-stagger-2" style="font-size: 1.68rem; color: #FFFFFF; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.22;">
-                        Excellence &amp; Graduation Award Ceremony
-                    </h3>
-
-                    <p class="slide-stagger-3" style="color: rgba(255, 255, 255, 0.9); font-size: 0.92rem; line-height: 1.55; margin-bottom: 0; max-width: 620px;">
-                        Celebrating 80%+ graduation rate and honoring top performers with placement certificates &amp; salary hike badges.
-                    </p>
-                </div>
-
-                <!-- Decorative Cap + Showcase Glass Card -->
-                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 1rem; position: relative; z-index: 2;">
-                    <div class="slide-showcase-zoom" style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(12px); color: var(--text-primary); border-radius: 16px; padding: 1.45rem 1.75rem; text-align: center; box-shadow: 0 10px 26px rgba(30, 27, 75, 0.2); width: 100%; max-width: 245px;">
-                        <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 0.6rem; box-shadow: 0 6px 14px rgba(99, 102, 241, 0.28);">
-                            <i class="fa-solid fa-medal"></i>
-                        </div>
-                        <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-primary);">Graduation Honor</div>
-                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">Learnmore Technologies</div>
-                    </div>
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_1.jpg' %}" alt="Team Celebration &amp;Christmas" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-star" style="color: #FDE68A;"></i> Event Highlight 1 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Team Celebration &amp;Christmas</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">LearnMore Technologies team celebration and milestone sharing session.</p>
                 </div>
             </div>
         </div>
 
-        <!-- Event Slide 2 (Annual Mega Placement Drive - Rose Coral Gradient) -->
+        <!-- Event Slide 2 -->
         <div class="event-slide" data-index="1" style="display: none; opacity: 0;">
-            <div style="display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.75rem; align-items: center; padding: 2rem 2.25rem; border-radius: 16px; color: #FFFFFF; min-height: 195px; position: relative; overflow: hidden;">
-                <div class="event-slide-bg" style="position: absolute; inset: 0; background: linear-gradient(125deg, #BE123C 0%, #E11D48 52%, #FB7185 100%); z-index: 0;"></div>
-                <div style="position: relative; z-index: 2;">
-                    <div class="slide-stagger-1" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; flex-wrap: wrap;">
-                        <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.25);">
-                            <i class="fa-solid fa-star me-1" style="color: #FDE68A;"></i> Event Highlight 2 of 3
-                        </span>
-                        <span style="font-size: 0.78rem; color: rgba(255, 255, 255, 0.88); font-weight: 600;">
-                            <i class="fa-solid fa-clock me-1"></i> Featured Drive
-                        </span>
-                    </div>
-
-                    <h3 class="slide-stagger-2" style="font-size: 1.68rem; color: #FFFFFF; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.22;">
-                        Annual Mega Placement Drive 2024
-                    </h3>
-
-                    <p class="slide-stagger-3" style="color: rgba(255, 255, 255, 0.92); font-size: 0.92rem; line-height: 1.55; margin-bottom: 0; max-width: 620px;">
-                        50+ top IT hiring companies visited Learnmore Technologies campus for candidate placement interviews and direct job offers.
-                    </p>
-                </div>
-
-                <div style="display: flex; align-items: center; justify-content: flex-end; position: relative; z-index: 2;">
-                    <div class="slide-showcase-zoom" style="background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px); color: var(--text-primary); border-radius: 16px; padding: 1.45rem 1.75rem; text-align: center; box-shadow: 0 10px 26px rgba(136, 19, 55, 0.22); width: 100%; max-width: 245px;">
-                        <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 0.6rem;">
-                            <i class="fa-solid fa-trophy"></i>
-                        </div>
-                        <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-primary);">Placement Fest</div>
-                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">Learnmore Technologies</div>
-                    </div>
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_2.jpg' %}" alt="Office Celebration Moments" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-star" style="color: #FDE68A;"></i> Event Highlight 2 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Office Celebration Moments</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Interactive circle discussion and festive office gathering at LMT.</p>
                 </div>
             </div>
         </div>
 
-        <!-- Event Slide 3 (Full-Stack Hackathon - Emerald Mint Gradient) -->
+        <!-- Event Slide 3 -->
         <div class="event-slide" data-index="2" style="display: none; opacity: 0;">
-            <div style="display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.75rem; align-items: center; padding: 2rem 2.25rem; border-radius: 16px; color: #FFFFFF; min-height: 195px; position: relative; overflow: hidden;">
-                <div class="event-slide-bg" style="position: absolute; inset: 0; background: linear-gradient(125deg, #047857 0%, #10B981 55%, #34D399 100%); z-index: 0;"></div>
-                <div style="position: relative; z-index: 2;">
-                    <div class="slide-stagger-1" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; flex-wrap: wrap;">
-                        <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.25);">
-                            <i class="fa-solid fa-code me-1"></i> Event Highlight 3 of 3
-                        </span>
-                        <span style="font-size: 0.78rem; color: rgba(255, 255, 255, 0.88); font-weight: 600;">
-                            <i class="fa-solid fa-clock me-1"></i> Tech Hackathon
-                        </span>
-                    </div>
-
-                    <h3 class="slide-stagger-2" style="font-size: 1.68rem; color: #FFFFFF; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.22;">
-                        Full-Stack Development Hackathon
-                    </h3>
-
-                    <p class="slide-stagger-3" style="color: rgba(255, 255, 255, 0.92); font-size: 0.92rem; line-height: 1.55; margin-bottom: 0; max-width: 620px;">
-                        Students showcased innovative AI &amp; Web projects during the 24-hour coding challenge at LMT Tech Center with live jury demos.
-                    </p>
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_3.jpg' %}" alt="Ganesh Chaturthi Office Pooja" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-star" style="color: #FDE68A;"></i> Event Highlight 3 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Ganesh Chaturthi Office Pooja</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Festive prayers and traditional celebration with the LMT team.</p>
                 </div>
+            </div>
+        </div>
 
-                <div style="display: flex; align-items: center; justify-content: flex-end; position: relative; z-index: 2;">
-                    <div class="slide-showcase-zoom" style="background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px); color: var(--text-primary); border-radius: 16px; padding: 1.45rem 1.75rem; text-align: center; box-shadow: 0 10px 26px rgba(6, 95, 70, 0.2); width: 100%; max-width: 245px;">
-                        <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 0.6rem;">
-                            <i class="fa-solid fa-laptop-code"></i>
-                        </div>
-                        <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-primary);">24h Hackathon</div>
-                        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">Learnmore Technologies</div>
-                    </div>
+        <!-- Event Slide 4 -->
+        <div class="event-slide" data-index="3" style="display: none; opacity: 0;">
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_4.jpg' %}" alt="Festive Team Gathering" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-star" style="color: #FDE68A;"></i> Event Highlight 4 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Festive Team Gathering</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Celebrating cultural traditions together at LearnMore Technologies.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Slide 5 -->
+        <div class="event-slide" data-index="4" style="display: none; opacity: 0;">
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_5.jpg' %}" alt="Team Lunch &amp; Bonding" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-star" style="color: #FDE68A;"></i> Event Highlight 5 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Team Lunch &amp; Bonding</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Sharing meals and great conversations with the LMT family.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Slide 6 -->
+        <div class="event-slide" data-index="5" style="display: none; opacity: 0;">
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_6.jpg' %}" alt="Community Meal &amp; Celebration" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-star" style="color: #FDE68A;"></i> Event Highlight 6 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Community Meal &amp; Celebration</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Team lunch together celebrating project milestones and success.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Slide 7 -->
+        <div class="event-slide" data-index="6" style="display: none; opacity: 0;">
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_7.jpg' %}" alt="Project Presentation &amp; Tech Demo" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-code"></i> Event Highlight 7 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Project Presentation &amp; Tech Demo</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Live student project showcase and interactive jury Q&amp;A at LMT Tech Center.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Slide 8 -->
+        <div class="event-slide" data-index="7" style="display: none; opacity: 0;">
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_8.jpg' %}" alt="Full-Stack Demo Session" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-code"></i> Event Highlight 8 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Full-Stack Demo Session</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Team Dynamic Developers presenting their live web application.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Slide 9 -->
+        <div class="event-slide" data-index="8" style="display: none; opacity: 0;">
+            <div style="position: relative; border-radius: 16px; overflow: hidden; height: 600px; background: #1E1B4B;">
+                <img src="{% static 'images/events/event_9.jpg' %}" alt="Engineering Pitch &amp; Review" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 25%, rgba(15, 23, 42, 0.78) 100%);"></div>
+                <div style="position: absolute; left: 1.75rem; right: 1.75rem; bottom: 1.5rem; color: #FFFFFF; z-index: 2;">
+                    <span style="font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-code"></i> Event Highlight 9 of 9
+                    </span>
+                    <h3 style="font-size: 1.45rem; color: #FFFFFF; font-weight: 800; margin: 0 0 0.2rem;">Engineering Pitch &amp; Review</h3>
+                    <p style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; margin: 0;">Technical walkthrough and architecture review with mentors and peers.</p>
                 </div>
             </div>
         </div>
@@ -219,6 +251,12 @@
                 <div onclick="manuallyGoToSlide(0)" class="dot-item active-dot" role="button" aria-label="Slide 1"></div>
                 <div onclick="manuallyGoToSlide(1)" class="dot-item" role="button" aria-label="Slide 2"></div>
                 <div onclick="manuallyGoToSlide(2)" class="dot-item" role="button" aria-label="Slide 3"></div>
+                <div onclick="manuallyGoToSlide(3)" class="dot-item" role="button" aria-label="Slide 4"></div>
+                <div onclick="manuallyGoToSlide(4)" class="dot-item" role="button" aria-label="Slide 5"></div>
+                <div onclick="manuallyGoToSlide(5)" class="dot-item" role="button" aria-label="Slide 6"></div>
+                <div onclick="manuallyGoToSlide(6)" class="dot-item" role="button" aria-label="Slide 7"></div>
+                <div onclick="manuallyGoToSlide(7)" class="dot-item" role="button" aria-label="Slide 8"></div>
+                <div onclick="manuallyGoToSlide(8)" class="dot-item" role="button" aria-label="Slide 9"></div>
             </div>
 
             <div style="display: flex; gap: 6px; align-items: center;">
