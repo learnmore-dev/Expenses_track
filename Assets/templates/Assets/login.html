@@ -3,18 +3,69 @@
 {% block title %}Sign In | LMT Portal{% endblock %}
 
 {% block content %}
+<style>
+.login-role-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+    padding: 0.35rem;
+    background: var(--bg-soft, #f4f1f5);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+}
+.login-role-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.62rem 0.75rem;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    transition: all 0.2s ease;
+}
+.login-role-btn:hover {
+    color: var(--text-primary);
+}
+.login-role-btn.active-employee {
+    background: #FFFFFF;
+    color: var(--primary-wine);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.login-role-btn.active-admin {
+    background: linear-gradient(135deg, var(--primary-wine) 0%, var(--secondary-plum) 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(107, 29, 71, 0.24);
+}
+</style>
+
 <div class="auth-wrapper">
-    <div class="auth-card" style="border-top: 4px solid var(--primary-wine);">
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <div style="width: 58px; height: 58px; border-radius: 16px; background: linear-gradient(135deg, var(--primary-wine) 0%, var(--secondary-plum) 65%, var(--accent-gold) 140%); display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 1.55rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem;">
-                <i class="fa-solid fa-user-lock"></i>
+    <div class="auth-card" id="loginCard" style="border-top: 4px solid var(--primary-wine);">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div id="loginBadgeIcon" style="width: 58px; height: 58px; border-radius: 16px; background: linear-gradient(135deg, var(--primary-wine) 0%, var(--secondary-plum) 65%, var(--accent-gold) 140%); display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 1.55rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem;">
+                <i class="fa-solid fa-user-tie"></i>
             </div>
-            <h2 style="font-size: 1.55rem; margin-bottom: 0.25rem; color: var(--text-primary);">Welcome Back</h2>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Sign in to access your LMT dashboard</p>
+            <h2 id="loginHeading" style="font-size: 1.55rem; margin-bottom: 0.25rem; color: var(--text-primary);">Employee Login</h2>
+            <p id="loginSubheading" style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Sign in to access your LMT employee workspace</p>
+        </div>
+
+        <div class="login-role-switch" role="tablist" aria-label="Select login type">
+            <button type="button" id="tab-employee" class="login-role-btn" role="tab" aria-selected="true" onclick="setLoginType('employee')">
+                <i class="fa-solid fa-user-tie"></i> Employee Login
+            </button>
+            <button type="button" id="tab-admin" class="login-role-btn" role="tab" aria-selected="false" onclick="setLoginType('admin')">
+                <i class="fa-solid fa-user-shield"></i> Admin Login
+            </button>
         </div>
 
         <form method="post" action="{% url 'login' %}">
             {% csrf_token %}
+            <input type="hidden" name="login_type" id="id_login_type" value="{{ login_type|default:'employee' }}">
             {% if next %}
                 <input type="hidden" name="next" value="{{ next }}">
             {% endif %}
@@ -28,7 +79,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="id_username"><i class="fa-solid fa-user me-1" style="color: var(--primary-wine);"></i> Username</label>
-                <input type="text" id="id_username" name="username" value="{{ form.username.value|default:'' }}" class="form-input" placeholder="Enter your username" autocomplete="username" required autofocus>
+                <input type="text" id="id_username" name="username" value="{{ form.username.value|default:'' }}" class="form-input" placeholder="Enter employee username" autocomplete="username" required autofocus>
             </div>
 
             <div class="form-group">
@@ -46,18 +97,71 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn-lmt btn-wine btn-magnetic" style="width: 100%; margin-top: 1rem; padding: 0.82rem;">
-                Sign In to Account <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <button type="submit" id="loginSubmitBtn" class="btn-lmt btn-wine btn-magnetic" style="width: 100%; margin-top: 1rem; padding: 0.82rem;">
+                Sign In as Employee <i class="fa-solid fa-arrow-right-to-bracket"></i>
             </button>
         </form>
 
-        <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--text-muted);">
+        <div id="loginFooterNote" style="text-align: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--text-muted);">
             <i class="fa-solid fa-shield-halved me-1" style="color: var(--secondary-plum);"></i> Employee accounts &amp; password resets are managed by your Admin.
         </div>
     </div>
 </div>
 
 <script>
+function setLoginType(type) {
+    const isAdmin = type === 'admin';
+    const hiddenInput = document.getElementById('id_login_type');
+    const empBtn = document.getElementById('tab-employee');
+    const admBtn = document.getElementById('tab-admin');
+    const badgeIcon = document.getElementById('loginBadgeIcon');
+    const heading = document.getElementById('loginHeading');
+    const subheading = document.getElementById('loginSubheading');
+    const usernameInput = document.getElementById('id_username');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+    const footerNote = document.getElementById('loginFooterNote');
+    const card = document.getElementById('loginCard');
+
+    if (hiddenInput) hiddenInput.value = isAdmin ? 'admin' : 'employee';
+
+    if (empBtn && admBtn) {
+        empBtn.className = 'login-role-btn' + (isAdmin ? '' : ' active-employee');
+        admBtn.className = 'login-role-btn' + (isAdmin ? ' active-admin' : '');
+        empBtn.setAttribute('aria-selected', isAdmin ? 'false' : 'true');
+        admBtn.setAttribute('aria-selected', isAdmin ? 'true' : 'false');
+    }
+
+    if (card) {
+        card.style.borderTopColor = isAdmin ? 'var(--accent-gold, #c9973e)' : 'var(--primary-wine)';
+    }
+    if (badgeIcon) {
+        badgeIcon.innerHTML = isAdmin
+            ? '<i class="fa-solid fa-user-shield"></i>'
+            : '<i class="fa-solid fa-user-tie"></i>';
+    }
+    if (heading) {
+        heading.textContent = isAdmin ? 'Admin Login' : 'Employee Login';
+    }
+    if (subheading) {
+        subheading.textContent = isAdmin
+            ? 'Sign in with your administrator credentials'
+            : 'Sign in to access your LMT employee workspace';
+    }
+    if (usernameInput) {
+        usernameInput.placeholder = isAdmin ? 'Enter admin username' : 'Enter employee username';
+    }
+    if (submitBtn) {
+        submitBtn.innerHTML = isAdmin
+            ? 'Sign In as Admin <i class="fa-solid fa-shield-halved"></i>'
+            : 'Sign In as Employee <i class="fa-solid fa-arrow-right-to-bracket"></i>';
+    }
+    if (footerNote) {
+        footerNote.innerHTML = isAdmin
+            ? '<i class="fa-solid fa-lock me-1" style="color: var(--primary-wine);"></i> Restricted to authorized portal administrators only.'
+            : '<i class="fa-solid fa-shield-halved me-1" style="color: var(--secondary-plum);"></i> Employee accounts &amp; password resets are managed by your Admin.';
+    }
+}
+
 function togglePwdVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
@@ -68,5 +172,10 @@ function togglePwdVisibility(inputId, btn) {
         icon.className = isHidden ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const initialType = document.getElementById('id_login_type')?.value || 'employee';
+    setLoginType(initialType);
+});
 </script>
 {% endblock %}

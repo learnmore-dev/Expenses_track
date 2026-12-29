@@ -39,11 +39,12 @@ class OfferLetterForm(forms.ModelForm):
     class Meta:
         model = OfferLetter
         fields = [
-            'company', 'employee', 'letter_date', 'start_date', 
+            'offer_type', 'company', 'employee', 'letter_date', 'start_date', 
             'monthly_basic', 'monthly_pt', 
             'probation_months', 'service_agreement_months', 'training_reimbursement_months'
         ]
         widgets = {
+            'offer_type': forms.Select(attrs={'class': 'form-select', 'id': 'id_offer_type'}),
             'company': forms.Select(attrs={'class': 'form-select'}),
             'employee': forms.Select(attrs={'class': 'form-select'}),
             'letter_date': forms.DateInput(attrs={'class': 'form-input', 'type': 'date'}),

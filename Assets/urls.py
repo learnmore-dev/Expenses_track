@@ -5,7 +5,7 @@ from . import views
 urlpatterns = [
     path('', views.index, name='index'),   # empty path redirects to login
     path('register/', views.register, name='register'),
-    path('login/', auth_views.LoginView.as_view(template_name='Assets/login.html', redirect_authenticated_user=True), name='login'),
+    path('login/', views.portal_login, name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('forgot-password/', views.forgot_password, name='forgot_password'),
     path('change-password/', views.change_own_password, name='change_own_password'),

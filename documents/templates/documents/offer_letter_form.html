@@ -57,39 +57,61 @@
         {% csrf_token %}
         {% if prefill.has_prefill and not prefill.employee %}
             <input type="hidden" name="student_id" value="{{ prefill.student_id }}">
-            <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
-                <div style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--secondary-plum); margin-bottom: 0.75rem;">
-                    Auto-Create Staff Profile for Offer Letter (or choose existing below)
+        {% endif %}
+        <div style="background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
+            <div style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--secondary-plum); margin-bottom: 0.75rem;">
+                Enter Candidate / Employee Name (or select an existing employee below)
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="create_candidate_name">Candidate / Employee Full Name</label>
+                    <input type="text" id="create_candidate_name" name="create_candidate_name" value="{{ prefill.name|default:'' }}" class="form-input" placeholder="e.g. Aarav Sharma">
                 </div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="create_candidate_name">Candidate Full Name</label>
-                        <input type="text" id="create_candidate_name" name="create_candidate_name" value="{{ prefill.name }}" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="create_candidate_emp_id">New Employee ID</label>
-                        <input type="text" id="create_candidate_emp_id" name="create_candidate_emp_id" value="{{ prefill.suggested_employee_id }}" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="create_candidate_designation">Designation / Role</label>
-                        <input type="text" id="create_candidate_designation" name="create_candidate_designation" value="{{ prefill.domain }}" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="create_candidate_email">Candidate Email</label>
-                        <input type="email" id="create_candidate_email" name="create_candidate_email" value="{{ prefill.email }}" class="form-input">
-                    </div>
+                <div class="form-group">
+                    <label for="create_candidate_emp_id">Employee ID (Optional)</label>
+                    <input type="text" id="create_candidate_emp_id" name="create_candidate_emp_id" value="{{ prefill.suggested_employee_id|default:'' }}" class="form-input" placeholder="Auto-generated if left blank">
+                </div>
+                <div class="form-group">
+                    <label for="create_candidate_designation">Designation / Role</label>
+                    <input type="text" id="create_candidate_designation" name="create_candidate_designation" value="{{ prefill.domain|default:'' }}" class="form-input" placeholder="e.g. Software Developer Intern">
+                </div>
+                <div class="form-group">
+                    <label for="create_candidate_email">Candidate Email (Optional)</label>
+                    <input type="email" id="create_candidate_email" name="create_candidate_email" value="{{ prefill.email|default:'' }}" class="form-input" placeholder="email@example.com">
                 </div>
             </div>
-        {% endif %}
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+            <button type="button" id="opt-internship" onclick="selectOfferType('INTERNSHIP')" style="text-align: left; padding: 1rem 1.1rem; border-radius: 12px; border: 2px solid var(--border-light); background: #FFFFFF; cursor: pointer; transition: all 0.2s ease;">
+                <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #6D28D9; margin-bottom: 0.25rem;">Option 1</div>
+                <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">Internship Offer Letter</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">Software Developer Intern terms, ₹10,000 stipend &amp; increment structure, 1-yr service commitment.</div>
+            </button>
+            <button type="button" id="opt-fulltime" onclick="selectOfferType('FULL_TIME')" style="text-align: left; padding: 1rem 1.1rem; border-radius: 12px; border: 2px solid var(--border-light); background: #FFFFFF; cursor: pointer; transition: all 0.2s ease;">
+                <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #059669; margin-bottom: 0.25rem;">Option 2</div>
+                <div style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">Full-Time Offer Letter</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">Standard full-time employment offer letter with CTC annexure &amp; probation terms.</div>
+            </button>
+        </div>
+
+        <div id="internship-terms-banner" style="display: none; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 12px; padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; font-size: 0.84rem; color: #4C1D95;">
+            <strong>Software Developer Intern Offer Letter Clauses Included:</strong>
+            Stipend &amp; Increment Structure (₹10,000 fixed first 3 months, performance-based increments), Compulsory Sunday Weekly Off, Internship Leave Policy, Confirmation Criteria, 1-Year Service Commitment, Notice Period (1 month internship / 2 months post-confirmation), Hike Recovery Clause, and Company Policies.
+        </div>
 
         <div class="form-grid">
+            <div class="form-group" style="display: none;">
+                <label for="{{ form.offer_type.id_for_label }}">Offer Letter Type</label>
+                {{ form.offer_type }}
+            </div>
             <div class="form-group">
                 <label for="{{ form.company.id_for_label }}">Select Company</label>
                 {{ form.company }}
                 {{ form.company.errors }}
             </div>
             <div class="form-group">
-                <label for="{{ form.employee.id_for_label }}">Select Employee {% if prefill.has_prefill and not prefill.employee %}(Optional if creating above){% endif %}</label>
+                <label for="{{ form.employee.id_for_label }}">Or Select Existing Employee</label>
                 {{ form.employee }}
                 {{ form.employee.errors }}
             </div>
@@ -191,6 +213,43 @@
         
         // Initial run
         updateBreakdown();
+
+        const offerTypeSelect = document.getElementById('id_offer_type');
+        const btnIntern = document.getElementById('opt-internship');
+        const btnFull = document.getElementById('opt-fulltime');
+        const internBanner = document.getElementById('internship-terms-banner');
+        const probInput = document.querySelector('[name="probation_months"]');
+        const bondInput = document.querySelector('[name="service_agreement_months"]');
+
+        window.selectOfferType = function(typeVal) {
+            if (!offerTypeSelect) return;
+            offerTypeSelect.value = typeVal;
+            const isIntern = typeVal === 'INTERNSHIP';
+
+            if (btnIntern && btnFull) {
+                btnIntern.style.borderColor = isIntern ? '#6D28D9' : 'var(--border-light)';
+                btnIntern.style.background = isIntern ? '#FAF5FF' : '#FFFFFF';
+                btnFull.style.borderColor = !isIntern ? '#059669' : 'var(--border-light)';
+                btnFull.style.background = !isIntern ? '#ECFDF5' : '#FFFFFF';
+            }
+            if (internBanner) {
+                internBanner.style.display = isIntern ? 'block' : 'none';
+            }
+
+            if (isIntern) {
+                const desigInput = document.getElementById('create_candidate_designation');
+                if (desigInput && !desigInput.value.trim()) desigInput.value = 'Software Developer Intern';
+                if (basicInput && (!basicInput.value || parseFloat(basicInput.value) === 0)) basicInput.value = '10000';
+                if (ptInput && (!ptInput.value || parseFloat(ptInput.value) === 200)) ptInput.value = '0';
+                if (probInput && (!probInput.value || probInput.value === '3')) probInput.value = '6';
+                if (bondInput && (!bondInput.value || bondInput.value === '6')) bondInput.value = '12';
+                updateBreakdown();
+            }
+        };
+
+        if (offerTypeSelect) {
+            selectOfferType(offerTypeSelect.value || 'FULL_TIME');
+        }
     });
 </script>
 {% endblock %}
