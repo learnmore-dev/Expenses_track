@@ -25,7 +25,7 @@ class Company(models.Model):
     def logo_url(self):
         if self.logo_image:
             return self.logo_image.url
-        return '/static/images/lt_logo.png?v=2'
+        return '/static/images/lt_logo.png?v=3'
 
     @property
     def logo_alt(self):
