@@ -193,7 +193,7 @@
         @media print {
             body {
                 display: block !important;
-                background-color: white !important;
+                background: white !important;
                 padding: 0 !important;
                 margin: 0 !important;
             }
@@ -205,13 +205,109 @@
                 box-shadow: none !important;
                 margin-bottom: 0 !important;
                 width: 100% !important;
-                min-height: auto !important;
+                min-height: 297mm !important;
                 padding: 10mm !important;
+                border: none !important;
+                position: relative !important;
+                overflow: hidden !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
+        }
+
+        /* Watermark styling */
+        .paper-sheet {
+            overflow: hidden;
+        }
+        .cert-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-24deg);
+            width: 68%;
+            max-width: 145mm;
+            opacity: 0.065;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .cert-watermark img {
+            width: 100%;
+            height: auto;
+            max-height: 110mm;
+            object-fit: contain;
+            display: block;
+        }
+        .paper-sheet > .page-border {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Company Logo-Based Themes */
+        /* LearnMore Technologies (Crimson & Gold) */
+        body.theme-lmt {
+            background: linear-gradient(135deg, #FFF1F2 0%, #F8FAFC 52%, #FEF2F2 100%);
+        }
+        .theme-lmt .paper-sheet {
+            background: linear-gradient(180deg, #FFF8F8 0%, #FFFFFF 20%, #FFFFFF 80%, #FFF5F5 100%);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .theme-lmt .page-border {
+            border: 4px double #991B1B;
+        }
+        .theme-lmt .cert-header {
+            background: linear-gradient(90deg, #FFE4E6 0%, #FFF1F2 58%, #FFFFFF 100%);
+            border-bottom: 2.5px solid #B91C1C;
+            padding: 0.85rem 1rem;
+            border-radius: 4px 4px 0 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .theme-lmt .cert-title-centered,
+        .theme-lmt .cert-whomsoever {
+            color: #991B1B;
+        }
+        .theme-lmt .verify-qr-box {
+            background: #FFF8F8;
+            border-color: #FECDD3;
+        }
+
+        /* LLMNextGen2AI (Deep Navy, Royal Blue & Vibrant Magenta) */
+        body.theme-llm {
+            background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 50%, #FDF2F8 100%);
+        }
+        .theme-llm .paper-sheet {
+            background: linear-gradient(180deg, #F5F8FF 0%, #FFFFFF 20%, #FFFFFF 80%, #FFF5FA 100%);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .theme-llm .page-border {
+            border: 4px double #0A2463;
+        }
+        .theme-llm .cert-header {
+            background: linear-gradient(90deg, #EFF6FF 0%, #FDF2F8 58%, #FFFFFF 100%);
+            border-bottom: 2.5px solid #0A2463;
+            padding: 0.85rem 1rem;
+            border-radius: 4px 4px 0 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .theme-llm .cert-title-centered,
+        .theme-llm .cert-whomsoever {
+            color: #0A2463;
+        }
+        .theme-llm .verify-qr-box {
+            background: #F5F8FF;
+            border-color: #BFDBFE;
         }
     </style>
 </head>
-<body>
+<body class="theme-{{ internship.company.theme_key }}">
 
     <!-- Action bar (visible only on screen) -->
     <div class="action-bar no-print">
@@ -234,11 +330,12 @@
 
     <!-- Certificate Sheet -->
     <div class="paper-sheet" id="download-content">
+        <div class="cert-watermark" aria-hidden="true"><img src="{{ internship.company.logo_url }}" alt=""></div>
         <div class="page-border">
             <div class="cert-header">
                 <div style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 0;">
-                    <div style="background-color: white; border-radius: 4px; padding: 2px; display: inline-block; flex-shrink: 0;">
-                        <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ internship.company.logo_alt }}" style="height: 62px; max-width: 130px; object-fit: contain;">
+                    <div style="background-color: rgba(255, 255, 255, 0.9); border-radius: 4px; padding: 4px 6px; display: inline-block; flex-shrink: 0;">
+                        <img src="{{ internship.company.logo_url }}" alt="{{ internship.company.logo_alt }}" style="height: 54px; max-width: 170px; object-fit: contain; display: block;">
                     </div>
                     <div style="text-align: left; min-width: 0;">
                         <div style="font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; font-weight: bold; color: #000000; text-transform: uppercase; line-height: 1.25;">

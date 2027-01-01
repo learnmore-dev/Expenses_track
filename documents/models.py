@@ -22,17 +22,29 @@ class Company(models.Model):
         return self.name
 
     @property
+    def is_llm(self):
+        short = (self.short_name or '').upper()
+        name = (self.name or '').upper()
+        return 'LLM' in short or 'NEXTGEN' in short or 'LLM' in name or 'NEXTGEN2AI' in name
+
+    @property
+    def theme_key(self):
+        return 'llm' if self.is_llm else 'lmt'
+
+    @property
     def logo_url(self):
         if self.logo_image:
             return self.logo_image.url
+        if self.is_llm:
+            return '/static/images/nextgen2ai_logo.png?v=2'
         return '/static/images/lt_logo.png?v=3'
 
     @property
     def logo_alt(self):
         if self.logo_image:
             return self.name
-        if self.short_name == 'EDULEARNNTECH':
-            return 'Learnmore Technologies'
+        if self.is_llm:
+            return 'LLMNextGen2AI'
         return 'Learnmore Technologies'
 
     @property
