@@ -1,8 +1,9 @@
+from datetime import date
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Company, Employee, OfferLetter
+from .models import Company, Employee, InternshipCertificate, OfferLetter
 
 
 class OfferLetterTypeTests(TestCase):
@@ -89,3 +90,77 @@ class OfferLetterTypeTests(TestCase):
         created_offer = OfferLetter.objects.filter(employee__name='Riya Verma').first()
         self.assertIsNotNone(created_offer)
         self.assertRedirects(resp, reverse('offer_letter_detail', args=[created_offer.pk]))
+
+    def test_llm_and_edulearnntech_logos_themes_and_watermark(self):
+        llm_company = Company.objects.create(
+            name='LLMNEXTGEN2AI TECHNOLOGIES PRIVATE LIMITED',
+            short_name='LLMNEXTGEN2AI',
+            cin='U62013KA2024PTC188001',
+            address='Bangalore, India',
+            email='hr@llmnextgen2ai.in',
+            authorized_signatory='Priyanka Pandey',
+            signatory_title='Director',
+        )
+        edu_company = Company.objects.create(
+            name='EDULEARNNTECH TECHNOLOGIES PRIVATE LIMITED',
+            short_name='EDULEARNNTECH',
+            cin='U62013KA2024PTC188002',
+            address='Bangalore, India',
+            email='hr@edulearnntech.in',
+            authorized_signatory='Priyanka Pandey',
+            signatory_title='Director',
+        )
+        llm_offer = OfferLetter.objects.create(
+            company=llm_company,
+            employee=self.employee,
+            offer_type='FULL_TIME',
+            monthly_basic=30000,
+            monthly_pt=200,
+        )
+        edu_offer = OfferLetter.objects.create(
+            company=edu_company,
+            employee=self.employee,
+            offer_type='INTERNSHIP',
+            monthly_basic=10000,
+            monthly_pt=0,
+        )
+
+        self.client.force_login(self.user)
+        llm_resp = self.client.get(reverse('offer_letter_detail', args=[llm_offer.pk]))
+        self.assertEqual(llm_resp.status_code, 200)
+        self.assertContains(llm_resp, 'nextgen2ai_logo.png')
+        self.assertContains(llm_resp, 'theme-llm')
+        self.assertContains(llm_resp, 'offer-watermark')
+
+        edu_resp = self.client.get(reverse('offer_letter_detail', args=[edu_offer.pk]))
+        self.assertEqual(edu_resp.status_code, 200)
+        self.assertContains(edu_resp, 'lt_logo.png')
+        self.assertContains(edu_resp, 'theme-lmt')
+        self.assertContains(edu_resp, 'offer-watermark')
+
+        llm_cert = InternshipCertificate.objects.create(
+            company=llm_company,
+            intern_name='Aarav Sharma',
+            domain='AI Engineering',
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 6, 30),
+        )
+        edu_cert = InternshipCertificate.objects.create(
+            company=edu_company,
+            intern_name='Riya Verma',
+            domain='Data Engineer',
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 6, 30),
+        )
+
+        llm_cert_resp = self.client.get(reverse('internship_detail', args=[llm_cert.pk]))
+        self.assertEqual(llm_cert_resp.status_code, 200)
+        self.assertContains(llm_cert_resp, 'nextgen2ai_logo.png')
+        self.assertContains(llm_cert_resp, 'theme-llm')
+        self.assertContains(llm_cert_resp, 'cert-watermark')
+
+        edu_cert_resp = self.client.get(reverse('internship_detail', args=[edu_cert.pk]))
+        self.assertEqual(edu_cert_resp.status_code, 200)
+        self.assertContains(edu_cert_resp, 'lt_logo.png')
+        self.assertContains(edu_cert_resp, 'theme-lmt')
+        self.assertContains(edu_cert_resp, 'cert-watermark')

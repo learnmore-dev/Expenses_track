@@ -124,7 +124,7 @@
         @media print {
             body {
                 display: block !important;
-                background-color: white !important;
+                background: white !important;
                 padding: 0 !important;
                 margin: 0 !important;
             }
@@ -136,14 +136,137 @@
                 box-shadow: none !important;
                 margin-bottom: 0 !important;
                 width: 100% !important;
-                min-height: auto !important;
-                background: transparent !important;
+                min-height: 297mm !important;
                 border: none !important;
+                position: relative !important;
+                overflow: hidden !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .page-break {
                 page-break-after: always !important;
                 display: block !important;
             }
+        }
+
+        /* Watermark styling */
+        .paper-sheet {
+            overflow: hidden;
+        }
+        .offer-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-24deg);
+            width: 68%;
+            max-width: 145mm;
+            opacity: 0.065;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .offer-watermark img {
+            width: 100%;
+            height: auto;
+            max-height: 110mm;
+            object-fit: contain;
+            display: block;
+        }
+        .paper-sheet > .page-border,
+        .paper-sheet > .ed-banner,
+        .paper-sheet > .ed-body {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Company Logo-Based Themes */
+        /* LearnMore Technologies (Crimson & Gold) */
+        body.theme-lmt {
+            background: linear-gradient(135deg, #FFF1F2 0%, #F8FAFC 52%, #FEF2F2 100%);
+        }
+        .theme-lmt .paper-sheet {
+            background: linear-gradient(180deg, #FFF8F8 0%, #FFFFFF 18%, #FFFFFF 82%, #FFF5F5 100%);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .theme-lmt .doc-header {
+            background: linear-gradient(90deg, #FFE4E6 0%, #FFF1F2 55%, #FFFFFF 100%);
+            border-bottom: 2.5px solid #B91C1C;
+        }
+        .theme-lmt .doc-company-name,
+        .theme-lmt .section-title,
+        .theme-lmt .doc-footer-left {
+            color: #991B1B;
+        }
+        .theme-lmt .doc-footer-container {
+            background: linear-gradient(90deg, #FFE4E6 0%, #FFF5F5 55%, #F8FAFC 100%);
+            border-top: 2px solid #B91C1C;
+        }
+        .theme-lmt .ed-banner {
+            background: linear-gradient(135deg, #6D1A23 0%, #881337 100%);
+            border-bottom: 3.5px solid #A6854B;
+        }
+        .theme-lmt .ed-footer {
+            background: linear-gradient(90deg, #FFF1F2 0%, #FFF8F8 60%, #FFFFFF 100%);
+            border-top: 1.5px solid #B91C1C;
+            padding: 8px 12px;
+            border-radius: 0 0 4px 4px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* LLMNextGen2AI (Deep Navy, Royal Blue & Vibrant Magenta - matching NextGen2AI logo) */
+        body.theme-llm {
+            background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 50%, #FDF2F8 100%);
+        }
+        .theme-llm .paper-sheet {
+            background: linear-gradient(180deg, #F5F8FF 0%, #FFFFFF 18%, #FFFFFF 82%, #FFF5FA 100%);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .theme-llm .doc-header {
+            background: linear-gradient(90deg, #EFF6FF 0%, #FDF2F8 58%, #FFFFFF 100%);
+            border-bottom: 2.5px solid #0A2463;
+        }
+        .theme-llm .doc-company-name,
+        .theme-llm .section-title,
+        .theme-llm .doc-footer-left {
+            color: #0A2463;
+        }
+        .theme-llm .doc-table th {
+            background-color: #EFF6FF;
+            color: #0A2463;
+        }
+        .theme-llm .doc-footer-container {
+            background: linear-gradient(90deg, #EFF6FF 0%, #FDF2F8 55%, #F8FAFC 100%);
+            border-top: 2px solid #E11D74;
+        }
+        .theme-llm .ed-banner {
+            background: linear-gradient(135deg, #061539 0%, #0A2463 65%, #1D4ED8 100%);
+            border-bottom: 3.5px solid #E11D74;
+        }
+        .theme-llm .ed-running-brand,
+        .theme-llm .ed-eyebrow,
+        .theme-llm .ed-page-num {
+            color: #0A2463;
+        }
+        .theme-llm .ed-meta-strip {
+            border-top-color: #E11D74;
+        }
+        .theme-llm .ed-gold-rule {
+            border-top-color: #E11D74;
+        }
+        .theme-llm .ed-footer {
+            background: linear-gradient(90deg, #EFF6FF 0%, #FDF2F8 60%, #FFFFFF 100%);
+            border-top: 1.5px solid #E11D74;
+            padding: 8px 12px;
+            border-radius: 0 0 4px 4px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
         /* Editorial Reference PDF Design (Internship Offer) */
@@ -176,7 +299,7 @@
         }
         .ed-logo-box img {
             height: 44px;
-            max-width: 110px;
+            max-width: 175px;
             object-fit: contain;
             display: block;
         }
@@ -365,7 +488,7 @@
         }
     </style>
 </head>
-<body>
+<body class="theme-{{ offer.company.theme_key }}">
 
     <!-- Action bar (visible only on screen) -->
     <div class="action-bar no-print">
@@ -393,9 +516,10 @@
     <!-- ==================== INTERNSHIP OFFER LETTER ==================== -->
     <!-- INTERNSHIP PAGE 1 -->
     <div class="paper-sheet ed-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="ed-banner">
             <div class="ed-logo-box">
-                <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ offer.company.logo_alt }}">
+                <img src="{{ offer.company.logo_url }}" alt="{{ offer.company.logo_alt }}">
             </div>
             <div class="ed-banner-right">
                 <div class="ed-banner-company">{{ offer.company.name }}</div>
@@ -461,6 +585,7 @@
 
     <!-- INTERNSHIP PAGE 2 -->
     <div class="paper-sheet ed-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="ed-body">
             <div class="ed-running-header">
                 <div class="ed-running-brand">{{ offer.company.short_name|default:offer.company.name }}</div>
@@ -514,6 +639,7 @@
 
     <!-- INTERNSHIP PAGE 3: ACCEPTANCE & ANNEXURE -->
     <div class="paper-sheet ed-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="ed-body">
             <div class="ed-running-header">
                 <div class="ed-running-brand">{{ offer.company.short_name|default:offer.company.name }}</div>
@@ -607,11 +733,12 @@
     <!-- ==================== FULL-TIME OFFER LETTER ==================== -->
     <!-- PAGE 1 -->
     <div class="paper-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="page-border">
         <!-- Letterhead Header -->
         <div class="doc-header">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ offer.company.logo_alt }}" style="height: 52px; max-width: 130px; object-fit: contain; flex-shrink: 0;">
+                <img src="{{ offer.company.logo_url }}" alt="{{ offer.company.logo_alt }}" style="height: 52px; max-width: 175px; object-fit: contain; flex-shrink: 0;">
                 <div style="text-align: right;">
                     <div class="doc-company-name">{{ offer.company.name }}</div>
                     <div class="doc-company-details">
@@ -670,10 +797,11 @@
 
     <!-- PAGE 2 -->
     <div class="paper-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="page-border">
         <div class="doc-header">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 115px; object-fit: contain; flex-shrink: 0;">
+                <img src="{{ offer.company.logo_url }}" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 165px; object-fit: contain; flex-shrink: 0;">
                 <div class="doc-company-name" style="text-align: right;">{{ offer.company.name }}</div>
             </div>
             <div class="line-divider"></div>
@@ -708,10 +836,11 @@
 
     <!-- PAGE 3 -->
     <div class="paper-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="page-border">
         <div class="doc-header">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 115px; object-fit: contain; flex-shrink: 0;">
+                <img src="{{ offer.company.logo_url }}" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 165px; object-fit: contain; flex-shrink: 0;">
                 <div class="doc-company-name" style="text-align: right;">{{ offer.company.name }}</div>
             </div>
             <div class="line-divider"></div>
@@ -764,10 +893,11 @@
 
     <!-- PAGE 4 -->
     <div class="paper-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="page-border">
         <div class="doc-header">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 115px; object-fit: contain; flex-shrink: 0;">
+                <img src="{{ offer.company.logo_url }}" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 165px; object-fit: contain; flex-shrink: 0;">
                 <div class="doc-company-name" style="text-align: right;">{{ offer.company.name }}</div>
             </div>
             <div class="line-divider"></div>
@@ -811,10 +941,11 @@
 
     <!-- PAGE 5 -->
     <div class="paper-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="page-border">
         <div class="doc-header">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 115px; object-fit: contain; flex-shrink: 0;">
+                <img src="{{ offer.company.logo_url }}" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 165px; object-fit: contain; flex-shrink: 0;">
                 <div class="doc-company-name" style="text-align: right;">{{ offer.company.name }}</div>
             </div>
             <div class="line-divider"></div>
@@ -877,10 +1008,11 @@
 
     <!-- ANNEXURE PAGE -->
     <div class="paper-sheet">
+        <div class="offer-watermark" aria-hidden="true"><img src="{{ offer.company.logo_url }}" alt=""></div>
         <div class="page-border">
         <div class="doc-header">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                <img src="{% static 'images/lt_logo.png' %}?v=3" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 115px; object-fit: contain; flex-shrink: 0;">
+                <img src="{{ offer.company.logo_url }}" alt="{{ offer.company.logo_alt }}" style="height: 44px; max-width: 165px; object-fit: contain; flex-shrink: 0;">
                 <div class="doc-company-name" style="text-align: right;">{{ offer.company.name }}</div>
             </div>
             <div class="line-divider"></div>
